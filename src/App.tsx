@@ -1,76 +1,103 @@
-import { Toaster } from "@/components/ui/toaster";
-import { Toaster as Sonner } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { Toaster } from "@/components/ui/sonner";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { ProfileProvider, useProfile } from "@/contexts/ProfileContext";
-import { ThemeProvider } from "@/components/ThemeProvider";
+import AppLayout from "@/components/AppLayout";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import ProfileGuard from "@/components/ProfileGuard";
+import RequireAuth from "@/components/RequireAuth";
 import Auth from "@/pages/Auth";
-import ProfileSetup from "@/pages/ProfileSetup";
-import Settings from "@/pages/Settings";
-import DealerDashboard from "@/pages/DealerDashboard";
-import ContractorDashboard from "@/pages/ContractorDashboard";
-import NotFound from "@/pages/NotFound";
+import ForgotPassword from "@/pages/ForgotPassword";
 import LandingPage from "@/pages/LandingPage";
+import Marketplace from "@/pages/Marketplace";
+import MaterialDetail from "@/pages/MaterialDetail";
+import MyInquiries from "@/pages/MyInquiries";
+import InquiryReceipt from "@/pages/InquiryReceipt";
+import DealerDashboard from "@/pages/DealerDashboard";
+import MaterialEditor from "@/pages/MaterialEditor";
+import ProfilePage from "@/pages/ProfilePage";
+import NotFound from "@/pages/NotFound";
 
 const queryClient = new QueryClient();
 
-// Dashboard redirect for authenticated users
-const DashboardRedirect: React.FC = () => {
+const RouteSkeleton = () => (
+  <div className="min-h-screen bg-slate-50 px-4 py-6">
+    <div className="mx-auto max-w-7xl space-y-4">
+      <div className="h-8 w-48 animate-pulse rounded bg-slate-200" />
+      <div className="h-24 animate-pulse rounded-xl bg-slate-200" />
+      <div className="h-64 animate-pulse rounded-xl bg-slate-200" />
+    </div>
+  </div>
+);
+
+// Sends signed-in users to the right dashboard, and dealers without a shop profile to setup
+const DashboardRedirect = () => {
   const { isAuthenticated, user } = useAuth();
   const { isProfileComplete, isLoading } = useProfile();
 
   if (!isAuthenticated || !user) {
-    return <Navigate to="/auth" replace />;
+    return <Navigate to="/login" replace />;
   }
 
   if (isLoading) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="animate-pulse text-muted-foreground">Loading...</div>
-      </div>
-    );
+    return <RouteSkeleton />;
   }
 
-  // Contractors skip profile setup, dealers require it
-  if (user.role === 'dealer' && !isProfileComplete) {
-    return <Navigate to="/profile-setup" replace />;
+  if (user.role === "dealer" && !isProfileComplete) {
+    return <Navigate to="/dealer/profile" replace />;
   }
 
-  return <Navigate to={user.role === 'dealer' ? '/dealer' : '/contractor'} replace />;
+  return <Navigate to={user.role === "dealer" ? "/dealer" : "/marketplace"} replace />;
 };
 
-const AppRoutes: React.FC = () => {
-  return (
-    <Routes>
-      {/* Public landing page */}
-      <Route path="/" element={<LandingPage />} />
-      
-      {/* Dashboard redirect for authenticated users */}
-      <Route path="/dashboard" element={<DashboardRedirect />} />
-      
-      {/* Auth page */}
-      <Route path="/auth" element={<Auth />} />
-      
-      {/* Profile setup - requires auth but not complete profile */}
-      <Route path="/profile-setup" element={<ProfileSetup />} />
-      
-      {/* Settings - dealers only */}
+const AppRoutes = () => (
+  <Routes>
+    <Route path="/" element={<LandingPage />} />
+    <Route path="/login" element={<Auth mode="login" />} />
+    <Route path="/register" element={<Auth mode="register" />} />
+    <Route path="/forgot-password" element={<ForgotPassword />} />
+
+    {/* Legacy entry points kept working */}
+    <Route path="/auth" element={<Navigate to="/login" replace />} />
+    <Route path="/profile-setup" element={<Navigate to="/dealer/profile" replace />} />
+    <Route path="/dashboard" element={<DashboardRedirect />} />
+
+    <Route element={<AppLayout />}>
       <Route
-        path="/settings"
+        path="/marketplace"
         element={
-          <ProtectedRoute allowedRole="dealer">
-            <ProfileGuard>
-              <Settings />
-            </ProfileGuard>
+          <ProtectedRoute allowedRole="contractor">
+            <Marketplace />
           </ProtectedRoute>
         }
       />
-      
-      {/* Dealer dashboard - protected + profile required */}
+      <Route
+        path="/materials/:id"
+        element={
+          <RequireAuth>
+            <MaterialDetail />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/inquiries"
+        element={
+          <RequireAuth>
+            <MyInquiries />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/inquiries/:id"
+        element={
+          <RequireAuth>
+            <InquiryReceipt />
+          </RequireAuth>
+        }
+      />
+
       <Route
         path="/dealer"
         element={
@@ -81,40 +108,63 @@ const AppRoutes: React.FC = () => {
           </ProtectedRoute>
         }
       />
-      
-      {/* Contractor dashboard - protected + profile required */}
       <Route
-        path="/contractor"
+        path="/dealer/materials/new"
         element={
-          <ProtectedRoute allowedRole="contractor">
+          <ProtectedRoute allowedRole="dealer">
             <ProfileGuard>
-              <ContractorDashboard />
+              <MaterialEditor />
             </ProfileGuard>
           </ProtectedRoute>
         }
       />
-      
-      {/* 404 */}
-      <Route path="*" element={<NotFound />} />
-    </Routes>
-  );
-};
+      <Route
+        path="/dealer/materials/:id/edit"
+        element={
+          <ProtectedRoute allowedRole="dealer">
+            <ProfileGuard>
+              <MaterialEditor />
+            </ProfileGuard>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/dealer/profile"
+        element={
+          <ProtectedRoute allowedRole="dealer">
+            <ProfilePage />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route path="/contractor" element={<Navigate to="/marketplace" replace />} />
+      <Route
+        path="/contractor/profile"
+        element={
+          <ProtectedRoute allowedRole="contractor">
+            <ProfilePage />
+          </ProtectedRoute>
+        }
+      />
+      <Route path="/settings" element={<Navigate to="/dealer/profile" replace />} />
+    </Route>
+
+    <Route path="*" element={<NotFound />} />
+  </Routes>
+);
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
-      <TooltipProvider>
-        <Toaster />
-        <Sonner />
-        <BrowserRouter>
-          <AuthProvider>
-            <ProfileProvider>
-              <AppRoutes />
-            </ProfileProvider>
-          </AuthProvider>
-        </BrowserRouter>
-      </TooltipProvider>
-    </ThemeProvider>
+    <TooltipProvider>
+      <Toaster />
+      <BrowserRouter>
+        <AuthProvider>
+          <ProfileProvider>
+            <AppRoutes />
+          </ProfileProvider>
+        </AuthProvider>
+      </BrowserRouter>
+    </TooltipProvider>
   </QueryClientProvider>
 );
 

@@ -18,6 +18,8 @@ export interface Profile {
   whatsapp?: string; // Optional, defaults to phone
   address: Address;
   profilePhoto?: string; // Base64 data URL (MVP, will use storage later)
+  description?: string; // Short shop description (dealer)
+  categories?: string[]; // Categories sold (dealer)
   isComplete: boolean;
   createdAt: string;
   updatedAt: string;

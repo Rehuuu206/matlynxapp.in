@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import React, { createContext, useContext, useState, ReactNode } from 'react';
 import { User, AuthState } from '@/types';
 import { getCurrentUser, loginUser, logoutUser, registerUser } from '@/lib/storage';
 
@@ -11,18 +11,11 @@ interface AuthContextType extends AuthState {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const [authState, setAuthState] = useState<AuthState>({
-    user: null,
-    isAuthenticated: false,
-  });
-
-  // Check for existing session on mount
-  useEffect(() => {
+  // Read the saved session synchronously so guards do not flash a redirect on first paint.
+  const [authState, setAuthState] = useState<AuthState>(() => {
     const user = getCurrentUser();
-    if (user) {
-      setAuthState({ user, isAuthenticated: true });
-    }
-  }, []);
+    return { user, isAuthenticated: Boolean(user) };
+  });
 
   const login = (email: string, password: string) => {
     const result = loginUser(email, password);

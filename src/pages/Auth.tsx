@@ -1,262 +1,377 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Eye, EyeOff, HardHat, Store } from 'lucide-react';
+import Brand from '@/components/Brand';
 import { useAuth } from '@/contexts/AuthContext';
 import { User, UserRole } from '@/types';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import logo from '@/assets/logo.png';
+import { isValidPhone } from '@/types/profile';
 
-const Auth: React.FC = () => {
-  const { isAuthenticated, user, login, register } = useAuth();
+interface AuthProps {
+  mode: 'login' | 'register';
+}
+
+const fieldClasses =
+  'h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2';
+
+const labelClasses = 'mb-1.5 block text-sm font-medium text-slate-700';
+
+const errorText = 'mt-1 text-xs font-medium text-red-600';
+
+const onlyDigits = (value: string) => value.replace(/\D/g, '').slice(0, 10);
+
+const Auth: React.FC<AuthProps> = ({ mode }) => {
   const navigate = useNavigate();
+  const { isAuthenticated, user, login, register } = useAuth();
 
-  // Redirect if already logged in
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [formError, setFormError] = useState('');
+  const [errors, setErrors] = useState<Record<string, string>>({});
+
+  const [loginEmail, setLoginEmail] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
+
+  const [role, setRole] = useState<UserRole>('contractor');
+  const [fullName, setFullName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
+  const [city, setCity] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+
   useEffect(() => {
     if (isAuthenticated && user) {
-      navigate(user.role === 'dealer' ? '/dealer' : '/contractor');
+      navigate(user.role === 'dealer' ? '/dealer' : '/marketplace', { replace: true });
     }
   }, [isAuthenticated, user, navigate]);
 
-  // Login state
-  const [loginEmail, setLoginEmail] = useState('');
-  const [loginPassword, setLoginPassword] = useState('');
-  const [loginError, setLoginError] = useState('');
+  const handleLogin = (event: React.FormEvent) => {
+    event.preventDefault();
+    setFormError('');
 
-  // Register state
-  const [regName, setRegName] = useState('');
-  const [regEmail, setRegEmail] = useState('');
-  const [regPhone, setRegPhone] = useState('');
-  const [regWhatsapp, setRegWhatsapp] = useState('');
-  const [regArea, setRegArea] = useState('');
-  const [regAvailability, setRegAvailability] = useState('');
-  const [regPassword, setRegPassword] = useState('');
-  const [regRole, setRegRole] = useState<UserRole>('dealer');
-  const [regError, setRegError] = useState('');
-
-  const handleLogin = (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoginError('');
-
-    if (!loginEmail.trim() || !loginPassword.trim()) {
-      setLoginError('Please fill in all fields');
-      return;
-    }
+    const nextErrors: Record<string, string> = {};
+    if (!loginEmail.trim()) nextErrors.email = 'Email is required';
+    if (!loginPassword) nextErrors.password = 'Password is required';
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) return;
 
     const result = login(loginEmail.trim().toLowerCase(), loginPassword);
     if (!result.success) {
-      setLoginError(result.error || 'Login failed');
+      setFormError(result.error || 'Could not sign in. Check your details and try again.');
     }
   };
 
-  const handleRegister = (e: React.FormEvent) => {
-    e.preventDefault();
-    setRegError('');
+  const handleRegister = (event: React.FormEvent) => {
+    event.preventDefault();
+    setFormError('');
 
-    if (!regName.trim() || !regEmail.trim() || !regPhone.trim() || !regPassword.trim()) {
-      setRegError('Please fill in all fields');
-      return;
+    const nextErrors: Record<string, string> = {};
+    if (!fullName.trim()) nextErrors.fullName = 'Full name is required';
+    if (!phone || !isValidPhone(phone)) nextErrors.phone = 'Enter a valid 10-digit phone number';
+    if (!email.trim()) {
+      nextErrors.email = 'Email is required';
+    } else if (!/^\S+@\S+\.\S+$/.test(email.trim())) {
+      nextErrors.email = 'Enter a valid email address';
     }
+    if (!city.trim()) nextErrors.city = 'City is required';
+    if (password.length < 6) nextErrors.password = 'Password must be at least 6 characters';
+    if (confirmPassword !== password) nextErrors.confirmPassword = 'Passwords do not match';
 
-    if (!/^\S+@\S+\.\S+$/.test(regEmail)) {
-      setRegError('Please enter a valid email');
-      return;
-    }
-
-    if (regPassword.length < 6) {
-      setRegError('Password must be at least 6 characters');
-      return;
-    }
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) return;
 
     const newUser: User = {
-      name: regName.trim(),
-      email: regEmail.trim().toLowerCase(),
-      phone: regPhone.trim(),
-      whatsapp: regWhatsapp.trim() || regPhone.trim(),
-      area: regArea.trim() || undefined,
-      availability: regAvailability.trim() || undefined,
-      password: regPassword,
-      role: regRole,
+      name: fullName.trim(),
+      email: email.trim().toLowerCase(),
+      phone: `+91${phone}`,
+      whatsapp: `+91${phone}`,
+      area: city.trim(),
+      password,
+      role,
       createdAt: new Date().toISOString(),
     };
 
     const result = register(newUser);
     if (!result.success) {
-      setRegError(result.error || 'Registration failed');
+      setFormError(result.error || 'Could not create the account.');
     }
   };
 
+  const roleCardClasses = (value: UserRole) =>
+    `flex h-auto flex-col items-start gap-1 rounded-lg border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 ${
+      role === value
+        ? 'border-2 border-blue-700 bg-blue-50 text-blue-900'
+        : 'border border-slate-200 bg-white text-slate-700 hover:border-slate-300'
+    }`;
+
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4">
-      {/* Logo & Title */}
-      <div className="mb-8 flex flex-col items-center">
-        <img src={logo} alt="MATLYNX" className="mb-4 h-20 w-20 rounded-xl" />
-        <h1 className="text-3xl font-bold text-foreground">MATLYNX</h1>
-        <p className="mt-1 text-center text-muted-foreground">
-          Construction Materials Marketplace
+    <div className="flex min-h-screen flex-col items-center justify-center bg-slate-50 px-4 py-10">
+      <Link
+        to="/"
+        className="mb-6 flex flex-col items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+      >
+        <Brand markClassName="h-9 w-9" wordmarkClassName="text-xl" />
+        <span className="mt-2 text-sm text-slate-600">Construction Materials Marketplace</span>
+      </Link>
+
+      <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-6">
+        <h1 className="text-xl font-bold tracking-tight text-slate-900">
+          {mode === 'login' ? 'Log in to MATLYNX' : 'Create your account'}
+        </h1>
+        <p className="mt-1 text-sm text-slate-600">
+          {mode === 'login'
+            ? 'Use the email and password registered on this device.'
+            : 'Choose how you use MATLYNX, then add your contact details.'}
+        </p>
+
+        {formError && (
+          <div
+            role="alert"
+            className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm font-medium text-red-700"
+          >
+            {formError}
+          </div>
+        )}
+
+        {mode === 'login' ? (
+          <form onSubmit={handleLogin} className="mt-5 space-y-4" noValidate>
+            <div>
+              <label htmlFor="login-email" className={labelClasses}>
+                Email
+              </label>
+              <input
+                id="login-email"
+                type="email"
+                autoComplete="email"
+                value={loginEmail}
+                onChange={(event) => setLoginEmail(event.target.value)}
+                placeholder="you@example.com"
+                aria-invalid={Boolean(errors.email)}
+                className={fieldClasses}
+              />
+              {errors.email && <p className={errorText}>{errors.email}</p>}
+            </div>
+
+            <div>
+              <label htmlFor="login-password" className={labelClasses}>
+                Password
+              </label>
+              <div className="relative">
+                <input
+                  id="login-password"
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  value={loginPassword}
+                  onChange={(event) => setLoginPassword(event.target.value)}
+                  placeholder="Enter your password"
+                  aria-invalid={Boolean(errors.password)}
+                  className={`${fieldClasses} pr-12`}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((value) => !value)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center rounded-lg text-slate-500 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+              {errors.password && <p className={errorText}>{errors.password}</p>}
+              <div className="mt-2 text-right">
+                <Link to="/forgot-password" className="text-xs font-semibold text-blue-700 hover:underline">
+                  Forgot password?
+                </Link>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              className="h-11 w-full rounded-lg bg-blue-700 text-sm font-semibold text-white hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+            >
+              Log In
+            </button>
+          </form>
+        ) : (
+          <form onSubmit={handleRegister} className="mt-5 space-y-4" noValidate>
+            <fieldset>
+              <legend className={labelClasses}>I am a…</legend>
+              <div className="grid grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  onClick={() => setRole('contractor')}
+                  aria-pressed={role === 'contractor'}
+                  className={roleCardClasses('contractor')}
+                >
+                  <HardHat className="h-4 w-4" aria-hidden="true" />
+                  <span className="text-sm font-semibold">Contractor</span>
+                  <span className="text-[11px] leading-snug opacity-80">Buying materials for projects</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setRole('dealer')}
+                  aria-pressed={role === 'dealer'}
+                  className={roleCardClasses('dealer')}
+                >
+                  <Store className="h-4 w-4" aria-hidden="true" />
+                  <span className="text-sm font-semibold">Dealer</span>
+                  <span className="text-[11px] leading-snug opacity-80">Selling materials from my shop</span>
+                </button>
+              </div>
+            </fieldset>
+
+            <div>
+              <label htmlFor="reg-name" className={labelClasses}>
+                Full Name
+              </label>
+              <input
+                id="reg-name"
+                autoComplete="name"
+                value={fullName}
+                onChange={(event) => setFullName(event.target.value)}
+                placeholder="e.g. Ramesh Patil"
+                aria-invalid={Boolean(errors.fullName)}
+                className={fieldClasses}
+              />
+              {errors.fullName && <p className={errorText}>{errors.fullName}</p>}
+            </div>
+
+            <div>
+              <label htmlFor="reg-phone" className={labelClasses}>
+                Phone Number
+              </label>
+              <div className="flex h-11 overflow-hidden rounded-lg border border-slate-300 bg-white focus-within:ring-2 focus-within:ring-blue-600 focus-within:ring-offset-2">
+                <span className="flex items-center border-r border-slate-200 bg-slate-50 px-3 text-sm font-medium text-slate-600">
+                  +91
+                </span>
+                <input
+                  id="reg-phone"
+                  type="tel"
+                  inputMode="numeric"
+                  autoComplete="tel-national"
+                  value={phone}
+                  onChange={(event) => setPhone(onlyDigits(event.target.value))}
+                  placeholder="98765 43210"
+                  aria-invalid={Boolean(errors.phone)}
+                  className="h-full w-full px-3 text-sm text-slate-900 tabular-nums placeholder:text-slate-400 focus:outline-none"
+                />
+              </div>
+              {errors.phone && <p className={errorText}>{errors.phone}</p>}
+            </div>
+
+            <div>
+              <label htmlFor="reg-email" className={labelClasses}>
+                Email
+              </label>
+              <input
+                id="reg-email"
+                type="email"
+                autoComplete="email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                placeholder="you@example.com"
+                aria-invalid={Boolean(errors.email)}
+                className={fieldClasses}
+              />
+              {errors.email && <p className={errorText}>{errors.email}</p>}
+            </div>
+
+            <div>
+              <label htmlFor="reg-city" className={labelClasses}>
+                City
+              </label>
+              <input
+                id="reg-city"
+                autoComplete="address-level2"
+                value={city}
+                onChange={(event) => setCity(event.target.value)}
+                placeholder="e.g. Pune"
+                aria-invalid={Boolean(errors.city)}
+                className={fieldClasses}
+              />
+              {errors.city && <p className={errorText}>{errors.city}</p>}
+            </div>
+
+            <div>
+              <label htmlFor="reg-password" className={labelClasses}>
+                Password
+              </label>
+              <div className="relative">
+                <input
+                  id="reg-password"
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete="new-password"
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  placeholder="Minimum 6 characters"
+                  aria-invalid={Boolean(errors.password)}
+                  className={`${fieldClasses} pr-12`}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((value) => !value)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center rounded-lg text-slate-500 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+              {errors.password && <p className={errorText}>{errors.password}</p>}
+            </div>
+
+            <div>
+              <label htmlFor="reg-confirm-password" className={labelClasses}>
+                Confirm Password
+              </label>
+              <div className="relative">
+                <input
+                  id="reg-confirm-password"
+                  type={showConfirmPassword ? 'text' : 'password'}
+                  autoComplete="new-password"
+                  value={confirmPassword}
+                  onChange={(event) => setConfirmPassword(event.target.value)}
+                  placeholder="Re-enter your password"
+                  aria-invalid={Boolean(errors.confirmPassword)}
+                  className={`${fieldClasses} pr-12`}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowConfirmPassword((value) => !value)}
+                  aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center rounded-lg text-slate-500 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                >
+                  {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+              {errors.confirmPassword && <p className={errorText}>{errors.confirmPassword}</p>}
+            </div>
+
+            <button
+              type="submit"
+              className="h-11 w-full rounded-lg bg-blue-700 text-sm font-semibold text-white hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+            >
+              Register
+            </button>
+          </form>
+        )}
+
+        <p className="mt-5 text-center text-sm text-slate-600">
+          {mode === 'login' ? (
+            <>
+              New to MATLYNX?{' '}
+              <Link to="/register" className="font-semibold text-blue-700 hover:underline">
+                Register
+              </Link>
+            </>
+          ) : (
+            <>
+              Already registered?{' '}
+              <Link to="/login" className="font-semibold text-blue-700 hover:underline">
+                Log In
+              </Link>
+            </>
+          )}
         </p>
       </div>
-
-      <Card className="w-full max-w-md">
-        <Tabs defaultValue="login">
-          <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="login">Login</TabsTrigger>
-            <TabsTrigger value="register">Register</TabsTrigger>
-          </TabsList>
-
-          {/* Login Tab */}
-          <TabsContent value="login">
-            <CardHeader>
-              <CardTitle>Welcome Back</CardTitle>
-              <CardDescription>Sign in to your account</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <form onSubmit={handleLogin} className="space-y-4">
-                <div>
-                  <Label htmlFor="login-email">Email</Label>
-                  <Input
-                    id="login-email"
-                    type="email"
-                    value={loginEmail}
-                    onChange={(e) => setLoginEmail(e.target.value)}
-                    placeholder="you@example.com"
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="login-password">Password</Label>
-                  <Input
-                    id="login-password"
-                    type="password"
-                    value={loginPassword}
-                    onChange={(e) => setLoginPassword(e.target.value)}
-                    placeholder="••••••••"
-                  />
-                </div>
-                {loginError && (
-                  <p className="text-sm text-destructive">{loginError}</p>
-                )}
-                <Button type="submit" className="w-full">
-                  Sign In
-                </Button>
-              </form>
-            </CardContent>
-          </TabsContent>
-
-          {/* Register Tab */}
-          <TabsContent value="register">
-            <CardHeader>
-              <CardTitle>Create Account</CardTitle>
-              <CardDescription>Join MATLYNX today</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <form onSubmit={handleRegister} className="space-y-4">
-                <div>
-                  <Label>I am a...</Label>
-                  <RadioGroup
-                    value={regRole}
-                    onValueChange={(value) => setRegRole(value as UserRole)}
-                    className="mt-2 flex gap-6"
-                  >
-                    <div className="flex items-center space-x-2">
-                      <RadioGroupItem value="dealer" id="role-dealer" />
-                      <Label htmlFor="role-dealer" className="cursor-pointer font-normal">
-                        Dealer (I sell materials)
-                      </Label>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                      <RadioGroupItem value="contractor" id="role-contractor" />
-                      <Label htmlFor="role-contractor" className="cursor-pointer font-normal">
-                        Contractor (I buy materials)
-                      </Label>
-                    </div>
-                  </RadioGroup>
-                </div>
-                <div>
-                  <Label htmlFor="reg-name">Full Name</Label>
-                  <Input
-                    id="reg-name"
-                    value={regName}
-                    onChange={(e) => setRegName(e.target.value)}
-                    placeholder="John Doe"
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="reg-email">Email</Label>
-                  <Input
-                    id="reg-email"
-                    type="email"
-                    value={regEmail}
-                    onChange={(e) => setRegEmail(e.target.value)}
-                    placeholder="you@example.com"
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="reg-phone">Phone Number *</Label>
-                  <Input
-                    id="reg-phone"
-                    type="tel"
-                    value={regPhone}
-                    onChange={(e) => setRegPhone(e.target.value)}
-                    placeholder="+91 9876543210"
-                    required
-                  />
-                </div>
-                {regRole === 'dealer' && (
-                  <>
-                    <div>
-                      <Label htmlFor="reg-whatsapp">WhatsApp Number (optional)</Label>
-                      <Input
-                        id="reg-whatsapp"
-                        type="tel"
-                        value={regWhatsapp}
-                        onChange={(e) => setRegWhatsapp(e.target.value)}
-                        placeholder="Same as phone if empty"
-                      />
-                    </div>
-                    <div>
-                      <Label htmlFor="reg-area">Service Area</Label>
-                      <Input
-                        id="reg-area"
-                        value={regArea}
-                        onChange={(e) => setRegArea(e.target.value)}
-                        placeholder="e.g. Mumbai, Thane, Navi Mumbai"
-                      />
-                    </div>
-                    <div>
-                      <Label htmlFor="reg-availability">Availability Hours</Label>
-                      <Input
-                        id="reg-availability"
-                        value={regAvailability}
-                        onChange={(e) => setRegAvailability(e.target.value)}
-                        placeholder="e.g. Mon-Sat 9AM-6PM"
-                      />
-                    </div>
-                  </>
-                )}
-                <div>
-                  <Label htmlFor="reg-password">Password</Label>
-                  <Input
-                    id="reg-password"
-                    type="password"
-                    value={regPassword}
-                    onChange={(e) => setRegPassword(e.target.value)}
-                    placeholder="Min 6 characters"
-                  />
-                </div>
-                {regError && (
-                  <p className="text-sm text-destructive">{regError}</p>
-                )}
-                <Button type="submit" className="w-full">
-                  Create Account
-                </Button>
-              </form>
-            </CardContent>
-          </TabsContent>
-        </Tabs>
-      </Card>
     </div>
   );
 };

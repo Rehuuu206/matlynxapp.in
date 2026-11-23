@@ -8,25 +8,18 @@ interface ProtectedRouteProps {
   allowedRole: UserRole;
 }
 
-/**
- * ProtectedRoute - Ensures only authenticated users with the correct role can access a route
- * Redirects to /auth if not authenticated
- * Redirects to the correct dashboard if role doesn't match
- */
+/** Only an authenticated user with the matching role can open these routes. */
 const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, allowedRole }) => {
   const { isAuthenticated, user } = useAuth();
 
-  // Not logged in - redirect to auth
   if (!isAuthenticated || !user) {
-    return <Navigate to="/auth" replace />;
+    return <Navigate to="/login" replace />;
   }
 
-  // Wrong role - redirect to correct dashboard
   if (user.role !== allowedRole) {
-    return <Navigate to={user.role === 'dealer' ? '/dealer' : '/contractor'} replace />;
+    return <Navigate to={user.role === 'dealer' ? '/dealer' : '/marketplace'} replace />;
   }
 
-  // Authorized - render children
   return <>{children}</>;
 };
 

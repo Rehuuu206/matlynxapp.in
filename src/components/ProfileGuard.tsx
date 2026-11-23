@@ -7,39 +7,38 @@ interface ProfileGuardProps {
   children: React.ReactNode;
 }
 
-/**
- * ProfileGuard - Ensures user has completed their profile before accessing dashboard
- * Redirects to /profile-setup if profile is incomplete
- */
+/** Dealers must finish their shop profile before using the dashboard. */
 const ProfileGuard: React.FC<ProfileGuardProps> = ({ children }) => {
   const { isAuthenticated, user } = useAuth();
   const { isProfileComplete, isLoading } = useProfile();
 
-  // Don't redirect while loading
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="animate-pulse text-muted-foreground">Loading...</div>
+      <div className="space-y-4" aria-busy="true">
+        <div className="h-8 w-48 animate-pulse rounded bg-slate-200" />
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <div className="h-20 animate-pulse rounded-xl bg-slate-200" />
+          <div className="h-20 animate-pulse rounded-xl bg-slate-200" />
+          <div className="h-20 animate-pulse rounded-xl bg-slate-200" />
+          <div className="h-20 animate-pulse rounded-xl bg-slate-200" />
+        </div>
+        <div className="h-64 animate-pulse rounded-xl bg-slate-200" />
       </div>
     );
   }
 
-  // Not authenticated - let ProtectedRoute handle this
   if (!isAuthenticated) {
     return <>{children}</>;
   }
 
-  // Contractors don't need profile setup - skip the check
   if (user?.role === 'contractor') {
     return <>{children}</>;
   }
 
-  // Dealers: Profile incomplete - redirect to setup
   if (!isProfileComplete) {
-    return <Navigate to="/profile-setup" replace />;
+    return <Navigate to="/dealer/profile" replace />;
   }
 
-  // Profile complete - render children
   return <>{children}</>;
 };
 
