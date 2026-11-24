@@ -7,6 +7,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { getInquiryById } from '@/lib/inquiryStorage';
 import { formatDateTimeIN, formatINR, formatNumber, formatUnit } from '@/lib/format';
 import { whatsappHref } from '@/lib/material';
+import { canonicalCity } from '@/lib/places';
 
 const InquiryReceipt: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -40,7 +41,8 @@ const InquiryReceipt: React.FC = () => {
   }
 
   const unit = formatUnit(inquiry.item.unit);
-  const fullAddress = [inquiry.dealerAddress, inquiry.dealerCity, inquiry.dealerPincode]
+  const city = canonicalCity(inquiry.dealerCity) ?? inquiry.dealerCity;
+  const fullAddress = [inquiry.dealerAddress, city, inquiry.dealerPincode]
     .filter(Boolean)
     .join(', ');
 

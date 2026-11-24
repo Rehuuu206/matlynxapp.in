@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ImagePlus, X } from 'lucide-react';
+import SelectField from '@/components/SelectField';
 import type { Material, MaterialUnit } from '@/types';
 import { MATERIAL_CATEGORIES, FALLBACK_CATEGORY, UNIT_OPTIONS } from '@/lib/catalog';
 import { getMaterialCategory, getMaterialImages } from '@/lib/material';
@@ -29,6 +30,12 @@ const labelClasses = 'mb-1.5 block text-sm font-medium text-slate-700';
 const fieldClasses =
   'h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2';
 const errorClasses = 'mt-1 text-xs font-medium text-red-600';
+
+const CATEGORY_OPTIONS = MATERIAL_CATEGORIES.map((item) => ({ value: item, label: item }));
+const UNIT_SELECT_OPTIONS = UNIT_OPTIONS.map((option) => ({
+  value: option.value,
+  label: option.label,
+}));
 
 const MaterialForm: React.FC<MaterialFormProps> = ({ material, onSubmit, onCancel }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -135,18 +142,13 @@ const MaterialForm: React.FC<MaterialFormProps> = ({ material, onSubmit, onCance
         <label htmlFor="material-category" className={labelClasses}>
           Category
         </label>
-        <select
+        <SelectField
           id="material-category"
           value={category}
-          onChange={(event) => setCategory(event.target.value)}
-          className={fieldClasses}
-        >
-          {MATERIAL_CATEGORIES.map((item) => (
-            <option key={item} value={item}>
-              {item}
-            </option>
-          ))}
-        </select>
+          onChange={setCategory}
+          options={CATEGORY_OPTIONS}
+          aria-label="Material category"
+        />
         {errors.category && <p className={errorClasses}>{errors.category}</p>}
       </div>
 
@@ -186,18 +188,13 @@ const MaterialForm: React.FC<MaterialFormProps> = ({ material, onSubmit, onCance
           <label htmlFor="material-unit" className={labelClasses}>
             Unit
           </label>
-          <select
+          <SelectField
             id="material-unit"
             value={unit}
-            onChange={(event) => setUnit(event.target.value as MaterialUnit)}
-            className={fieldClasses}
-          >
-            {UNIT_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
+            onChange={(value) => setUnit(value as MaterialUnit)}
+            options={UNIT_SELECT_OPTIONS}
+            aria-label="Price unit"
+          />
         </div>
       </div>
 

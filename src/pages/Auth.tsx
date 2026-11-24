@@ -2,7 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, HardHat, Store } from 'lucide-react';
 import Brand from '@/components/Brand';
+import SearchSelect from '@/components/SearchSelect';
 import { useAuth } from '@/contexts/AuthContext';
+import { CITY_SUGGESTIONS, canonicalCity } from '@/lib/places';
 import { User, UserRole } from '@/types';
 import { isValidPhone } from '@/types/profile';
 
@@ -73,7 +75,11 @@ const Auth: React.FC<AuthProps> = ({ mode }) => {
     } else if (!/^\S+@\S+\.\S+$/.test(email.trim())) {
       nextErrors.email = 'Enter a valid email address';
     }
-    if (!city.trim()) nextErrors.city = 'City is required';
+    if (!city.trim()) {
+      nextErrors.city = 'City is required';
+    } else if (!canonicalCity(city)) {
+      nextErrors.city = 'Pick a city from the list';
+    }
     if (password.length < 6) nextErrors.password = 'Password must be at least 6 characters';
     if (confirmPassword !== password) nextErrors.confirmPassword = 'Passwords do not match';
 
@@ -85,7 +91,7 @@ const Auth: React.FC<AuthProps> = ({ mode }) => {
       email: email.trim().toLowerCase(),
       phone: `+91${phone}`,
       whatsapp: `+91${phone}`,
-      area: city.trim(),
+      area: canonicalCity(city) ?? city.trim(),
       password,
       role,
       createdAt: new Date().toISOString(),
@@ -279,14 +285,18 @@ const Auth: React.FC<AuthProps> = ({ mode }) => {
               <label htmlFor="reg-city" className={labelClasses}>
                 City
               </label>
-              <input
+              <SearchSelect
                 id="reg-city"
-                autoComplete="address-level2"
                 value={city}
-                onChange={(event) => setCity(event.target.value)}
-                placeholder="e.g. Pune"
-                aria-invalid={Boolean(errors.city)}
-                className={fieldClasses}
+                onChange={(value) => {
+                  setCity(value);
+                  setErrors((current) => ({ ...current, city: '' }));
+                }}
+                options={CITY_SUGGESTIONS}
+                placeholder="Start typing, e.g. Pune"
+                emptyText="No city in the list"
+                invalid={Boolean(errors.city)}
+                aria-label="City"
               />
               {errors.city && <p className={errorText}>{errors.city}</p>}
             </div>

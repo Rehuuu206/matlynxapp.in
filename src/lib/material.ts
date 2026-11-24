@@ -3,6 +3,7 @@ import type { Profile } from '@/types/profile';
 import { getProfileByUserId } from '@/lib/profileStorage';
 import { FALLBACK_CATEGORY } from '@/lib/catalog';
 import { formatUnit } from '@/lib/format';
+import { canonicalCity } from '@/lib/places';
 
 export interface DealerInfo {
   dealerName: string;
@@ -30,11 +31,13 @@ export function getMaterialCategory(material: Material): string {
 export function resolveDealer(material: Material, profileOverride?: Profile | null): DealerInfo {
   const profile = profileOverride !== undefined ? profileOverride : getProfileByUserId(material.dealerEmail);
   const phone = profile?.phone || material.dealerPhone;
+  const rawCity = profile?.address?.city || material.dealerCity;
 
   return {
     dealerName: profile?.fullName || material.dealerName,
     shopName: profile?.shopName || material.dealerShopName,
-    city: profile?.address?.city || material.dealerCity,
+    // Stored records may hold "pune" / "PUNE"; every surface shows the list spelling.
+    city: canonicalCity(rawCity) ?? rawCity,
     address: profile?.address
       ? [profile.address.street, profile.address.area].filter(Boolean).join(', ')
       : material.dealerArea,
