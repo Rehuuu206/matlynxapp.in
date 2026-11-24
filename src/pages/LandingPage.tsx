@@ -34,12 +34,6 @@ const LandingPage: React.FC = () => {
               >
                 Browse Materials
               </Link>
-              <Link
-                to="/register"
-                className="inline-flex h-11 items-center justify-center rounded-lg border border-blue-700 bg-white px-5 text-sm font-semibold text-blue-700 hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
-              >
-                List Your Shop (Dealer)
-              </Link>
             </div>
             <p className="mt-4 text-xs text-slate-500">
               MATLYNX does not take payments or deliver materials. Pricing and availability are

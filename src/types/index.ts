@@ -5,13 +5,17 @@ export type UserRole = 'dealer' | 'contractor';
 export interface User {
   name: string;
   email: string;
-  password: string; // In real app, this would be hashed
+  password: string; // In real app, this would be hashed. Empty for Google accounts.
   phone: string;
   whatsapp?: string; // Optional separate WhatsApp number
   area?: string; // Dealer's service area
   availability?: string; // Dealer's availability hours
   role: UserRole;
   createdAt: string;
+  /** Which provider created the account; older records have no value and behave as 'local'. */
+  authProvider?: 'local' | 'google';
+  /** Set once the emailed signup code was confirmed. */
+  emailVerifiedAt?: string;
 }
 
 // Material unit types
