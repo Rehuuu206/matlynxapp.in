@@ -1,8 +1,16 @@
 import React, { useEffect, useState } from 'react';
 import { Camera, Check } from 'lucide-react';
+import SearchSelect from '@/components/SearchSelect';
 import { useAuth } from '@/contexts/AuthContext';
 import { useProfile } from '@/contexts/ProfileContext';
 import { MATERIAL_CATEGORIES } from '@/lib/catalog';
+import {
+  CITY_SUGGESTIONS,
+  STATE_OPTIONS,
+  canonicalCity,
+  canonicalState,
+  stateForCity,
+} from '@/lib/places';
 import { isValidPhone } from '@/types/profile';
 import { notifyError, notifySuccess } from '@/lib/toast';
 
@@ -35,6 +43,8 @@ const ProfilePage: React.FC = () => {
 
   useEffect(() => {
     if (profile) {
+      const savedCity = profile.address?.city || '';
+      const savedState = profile.address?.state || '';
       setForm({
         fullName: profile.fullName || '',
         shopName: profile.shopName || '',
@@ -42,8 +52,9 @@ const ProfilePage: React.FC = () => {
         whatsapp: profile.whatsapp || '',
         street: profile.address?.street || '',
         area: profile.address?.area || '',
-        city: profile.address?.city || '',
-        state: profile.address?.state || '',
+        // Legacy records keep whatever they stored; new picks are canonical.
+        city: canonicalCity(savedCity) ?? savedCity.trim(),
+        state: canonicalState(savedState) ?? savedState.trim(),
         pincode: profile.address?.pincode || '',
         description: profile.description || '',
       });
@@ -51,11 +62,13 @@ const ProfilePage: React.FC = () => {
       setPhoto(profile.profilePhoto || '');
       setSameAsPhone(!profile.whatsapp || profile.whatsapp === profile.phone);
     } else if (user) {
+      const savedCity = canonicalCity(user.area) ?? (user.area || '');
       setForm((current) => ({
         ...current,
         fullName: user.name || '',
         phone: user.phone || '',
-        city: user.area || '',
+        city: savedCity,
+        state: stateForCity(savedCity) ?? current.state,
       }));
     }
   }, [profile, user]);
@@ -64,6 +77,18 @@ const ProfilePage: React.FC = () => {
 
   const update = (key: keyof typeof form) => (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setForm((current) => ({ ...current, [key]: event.target.value }));
+  };
+
+  const updateCity = (value: string) => {
+    // The state follows the chosen city unless the city is unknown to the list.
+    const derived = stateForCity(value);
+    setForm((current) => ({ ...current, city: value, state: derived ?? current.state }));
+    setErrors((current) => ({ ...current, city: '' }));
+  };
+
+  const updateState = (value: string) => {
+    setForm((current) => ({ ...current, state: value }));
+    setErrors((current) => ({ ...current, state: '' }));
   };
 
   const toggleCategory = (category: string) => {
@@ -316,12 +341,15 @@ const ProfilePage: React.FC = () => {
               <label htmlFor="profile-city" className={labelClasses}>
                 City
               </label>
-              <input
+              <SearchSelect
                 id="profile-city"
                 value={form.city}
-                onChange={update('city')}
-                aria-invalid={Boolean(errors.city)}
-                className={fieldClasses}
+                onChange={updateCity}
+                options={CITY_SUGGESTIONS}
+                placeholder="Start typing, e.g. Pune"
+                emptyText="No city in the list"
+                invalid={Boolean(errors.city)}
+                aria-label="City"
               />
               {errors.city && <p className={errorClasses}>{errors.city}</p>}
             </div>
@@ -332,12 +360,15 @@ const ProfilePage: React.FC = () => {
                   <label htmlFor="profile-state" className={labelClasses}>
                     State
                   </label>
-                  <input
+                  <SearchSelect
                     id="profile-state"
                     value={form.state}
-                    onChange={update('state')}
-                    aria-invalid={Boolean(errors.state)}
-                    className={fieldClasses}
+                    onChange={updateState}
+                    options={STATE_OPTIONS}
+                    placeholder="Start typing, e.g. Maharashtra"
+                    emptyText="No state in the list"
+                    invalid={Boolean(errors.state)}
+                    aria-label="State"
                   />
                   {errors.state && <p className={errorClasses}>{errors.state}</p>}
                 </div>

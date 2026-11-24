@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { Search, X } from 'lucide-react';
 import MaterialCard from '@/components/MaterialCard';
 import EmptyState from '@/components/EmptyState';
+import SelectField from '@/components/SelectField';
 import { MaterialGridSkeleton } from '@/components/Skeletons';
 import { useInitialLoading } from '@/hooks/useInitialLoading';
 import { getActiveMaterials } from '@/lib/storage';
@@ -18,8 +19,15 @@ const SORT_LABELS: Record<SortOption, string> = {
   'price-desc': 'Price: High to Low',
 };
 
-const selectClasses =
-  'h-11 rounded-lg border border-slate-300 bg-white px-2 text-sm text-slate-800 focus:border-blue-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2';
+const CATEGORY_FILTER_OPTIONS = [
+  { value: 'All', label: 'All categories' },
+  ...MATERIAL_CATEGORIES.map((category) => ({ value: category, label: category })),
+];
+
+const SORT_OPTIONS = (Object.keys(SORT_LABELS) as SortOption[]).map((value) => ({
+  value,
+  label: SORT_LABELS[value],
+}));
 
 const Marketplace: React.FC = () => {
   const isLoading = useInitialLoading();
@@ -132,56 +140,42 @@ const Marketplace: React.FC = () => {
               <label htmlFor="filter-category" className="sr-only">
                 Category
               </label>
-              <select
+              <SelectField
                 id="filter-category"
                 value={category}
-                onChange={(event) => setCategory(event.target.value)}
-                className={`${selectClasses} w-full`}
-              >
-                <option value="All">All categories</option>
-                {MATERIAL_CATEGORIES.map((item) => (
-                  <option key={item} value={item}>
-                    {item}
-                  </option>
-                ))}
-              </select>
+                onChange={setCategory}
+                options={CATEGORY_FILTER_OPTIONS}
+                aria-label="Filter by category"
+              />
             </div>
 
             <div>
               <label htmlFor="filter-city" className="sr-only">
                 City
               </label>
-              <select
+              <SelectField
                 id="filter-city"
                 value={city}
-                onChange={(event) => setCity(event.target.value)}
-                className={`${selectClasses} w-full`}
-              >
-                <option value="All">All cities</option>
-                {cities.map((item) => (
-                  <option key={item} value={item}>
-                    {item}
-                  </option>
-                ))}
-              </select>
+                onChange={setCity}
+                options={[
+                  { value: 'All', label: 'All cities' },
+                  ...cities.map((item) => ({ value: item, label: item })),
+                ]}
+                aria-label="Filter by city"
+              />
             </div>
 
             <div className="col-span-2 sm:col-span-1">
               <label htmlFor="filter-sort" className="sr-only">
                 Sort listings
               </label>
-              <select
+              <SelectField
                 id="filter-sort"
                 value={sort}
-                onChange={(event) => setSort(event.target.value as SortOption)}
-                className={`${selectClasses} w-full`}
-              >
-                {(Object.keys(SORT_LABELS) as SortOption[]).map((option) => (
-                  <option key={option} value={option}>
-                    {SORT_LABELS[option]}
-                  </option>
-                ))}
-              </select>
+                onChange={(value) => setSort(value as SortOption)}
+                options={SORT_OPTIONS}
+                aria-label="Sort listings"
+              />
             </div>
           </div>
         </div>
