@@ -18,6 +18,7 @@ import MaterialDetail from "@/pages/MaterialDetail";
 import MyInquiries from "@/pages/MyInquiries";
 import InquiryReceipt from "@/pages/InquiryReceipt";
 import DealerDashboard from "@/pages/DealerDashboard";
+import DealerMaterials from "@/pages/DealerMaterials";
 import MaterialEditor from "@/pages/MaterialEditor";
 import ProfilePage from "@/pages/ProfilePage";
 import NotFound from "@/pages/NotFound";
@@ -116,7 +117,7 @@ const AppRoutes = () => (
         element={
           <ProtectedRoute allowedRole="dealer">
             <ProfileGuard>
-              <DealerDashboard />
+              <DealerMaterials />
             </ProfileGuard>
           </ProtectedRoute>
         }
