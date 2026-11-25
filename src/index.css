@@ -68,6 +68,44 @@
   }
 }
 
+/* Sign-in "Hello!" — iOS-boot-style handwriting reveal */
+.hello-script {
+  font-family: 'Dancing Script', 'Segoe Script', cursive;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.hello-write {
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 42%, transparent 52%);
+  mask-image: linear-gradient(90deg, #000 0%, #000 42%, transparent 52%);
+  -webkit-mask-size: 300% 100%;
+  mask-size: 300% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: 100% 0;
+  mask-position: 100% 0;
+  animation: hello-write 4s cubic-bezier(0.5, 0.05, 0.3, 1) forwards;
+}
+
+@keyframes hello-write {
+  from {
+    -webkit-mask-position: 100% 0;
+    mask-position: 100% 0;
+  }
+  to {
+    -webkit-mask-position: 0% 0;
+    mask-position: 0% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hello-write {
+    animation: none;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
+
 @media print {
   html,
   body {
