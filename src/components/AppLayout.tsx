@@ -2,6 +2,7 @@ import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
   LogOut,
+  Package,
   PlusSquare,
   ReceiptText,
   Store,
@@ -27,7 +28,7 @@ const DESKTOP_LINKS: Record<UserRole, NavItem[]> = {
   ],
   dealer: [
     { label: 'Dashboard', to: '/dealer', end: true },
-    { label: 'My Materials', to: '/dealer#materials' },
+    { label: 'My Materials', to: '/dealer/materials' },
     { label: '+ Add Material', to: '/dealer/materials/new' },
     { label: 'Shop Profile', to: '/dealer/profile' },
   ],
@@ -44,6 +45,7 @@ const MOBILE_TABS: Record<
   ],
   dealer: [
     { label: 'Dashboard', shortLabel: 'Dashboard', to: '/dealer', icon: LayoutDashboard, end: true },
+    { label: 'My Materials', shortLabel: 'Materials', to: '/dealer/materials', icon: Package },
     { label: '+ Add Material', shortLabel: 'Add', to: '/dealer/materials/new', icon: PlusSquare },
     { label: 'Shop Profile', shortLabel: 'Profile', to: '/dealer/profile', icon: UserRound },
   ],
@@ -70,6 +72,12 @@ const AppLayout = () => {
     navigate('/login', { replace: true });
   };
 
+  const handleMaterialsClick = () => {
+    setTimeout(() => {
+      document.getElementById('materials')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 60);
+  };
+
   return (
     <div className="flex min-h-screen flex-col bg-slate-50">
       {/* Desktop top bar */}
@@ -83,33 +91,24 @@ const AppLayout = () => {
           </Link>
 
           <nav aria-label="Primary" className="flex items-center gap-1">
-            {DESKTOP_LINKS[role].map((item) =>
-              item.to.includes('#') ? (
-                <Link
-                  key={item.label}
-                  to={item.to}
-                  className="flex h-16 items-center border-b-2 border-transparent px-3 text-sm text-slate-600 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
-                >
-                  {item.label}
-                </Link>
-              ) : (
-                <NavLink
-                  key={item.label}
-                  to={item.to}
-                  end={item.end}
-                  className={({ isActive }) =>
-                    cn(
-                      'flex h-16 items-center border-b-2 px-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2',
-                      isActive
-                        ? 'border-blue-700 font-semibold text-blue-700'
-                        : 'border-transparent text-slate-600 hover:text-slate-900',
-                    )
-                  }
-                >
-                  {item.label}
-                </NavLink>
-              ),
-            )}
+            {DESKTOP_LINKS[role].map((item) => (
+              <NavLink
+                key={item.label}
+                to={item.to}
+                end={item.end}
+                onClick={item.label === 'My Materials' ? handleMaterialsClick : undefined}
+                className={({ isActive }) =>
+                  cn(
+                    'flex h-16 items-center border-b-2 px-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2',
+                    isActive
+                      ? 'border-blue-700 font-semibold text-blue-700'
+                      : 'border-transparent text-slate-600 hover:text-slate-900',
+                  )
+                }
+              >
+                {item.label}
+              </NavLink>
+            ))}
           </nav>
 
           <div className="flex items-center gap-3">
@@ -134,7 +133,7 @@ const AppLayout = () => {
       {/* Mobile top bar */}
       <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-slate-200 bg-white px-4 md:hidden print:hidden">
         <Link to={home} className="flex items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2">
-          <Brand markClassName="h-6 w-6" wordmarkClassName="text-base" />
+          <Brand markClassName="h-7 w-7" wordmarkClassName="text-base" />
         </Link>
         <div className="flex items-center gap-2">
           <span className="rounded-md border border-blue-200 bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-700">
@@ -144,9 +143,9 @@ const AppLayout = () => {
             type="button"
             onClick={handleLogout}
             aria-label="Log out"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
           >
-            <LogOut className="h-5 w-5" aria-hidden="true" />
+            <LogOut className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
       </header>
@@ -158,7 +157,7 @@ const AppLayout = () => {
       {/* Mobile bottom tab bar */}
       <nav
         aria-label="Primary"
-        className="fixed inset-x-0 bottom-0 z-30 grid h-16 grid-cols-3 border-t border-slate-200 bg-white md:hidden print:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 flex h-16 items-center justify-around border-t border-slate-200 bg-white md:hidden print:hidden"
       >
         {MOBILE_TABS[role].map((tab) => {
           const Icon = tab.icon;
@@ -168,9 +167,10 @@ const AppLayout = () => {
               to={tab.to}
               end={tab.end}
               aria-label={tab.label}
+              onClick={tab.label === 'My Materials' ? handleMaterialsClick : undefined}
               className={({ isActive }) =>
                 cn(
-                  'flex flex-col items-center justify-center gap-1 text-[11px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-600',
+                  'flex flex-1 flex-col items-center justify-center gap-1 py-1 text-[11px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-600',
                   isActive ? 'font-semibold text-blue-700' : 'text-slate-500',
                 )
               }
