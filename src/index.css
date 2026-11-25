@@ -80,15 +80,16 @@
   background: transparent;
   border: none;
   outline: none;
-  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 48%, transparent 60%);
-  mask-image: linear-gradient(90deg, #000 0%, #000 48%, transparent 60%);
-  -webkit-mask-size: 220% 100%;
-  mask-size: 220% 100%;
+  padding-right: 0.25em; /* Prevents the slanted cursive exclamation mark from getting clipped */
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 65%, transparent 82%);
+  mask-image: linear-gradient(90deg, #000 0%, #000 65%, transparent 82%);
+  -webkit-mask-size: 300% 100%;
+  mask-size: 300% 100%;
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
   -webkit-mask-position: 100% 0;
   mask-position: 100% 0;
-  animation: hello-write 2.2s cubic-bezier(0.16, 1, 0.3, 1) 0.05s forwards;
+  animation: hello-write 3.4s cubic-bezier(0.25, 0.1, 0.25, 1) 0.1s forwards;
 }
 
 @keyframes hello-write {
