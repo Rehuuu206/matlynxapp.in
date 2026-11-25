@@ -48,16 +48,16 @@ const AuthLayout: React.FC<AuthLayoutProps> = ({ children }) => (
       {/* Subtle tint overlay for crystal clear contrast */}
       <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/25 to-black/40" />
 
-      {/* Brand logo at top left */}
+      {/* Brand logo at top left - clean, no background or shadow box */}
       <div className="absolute left-6 top-6 z-20 md:left-10 md:top-8">
         <Link
           to="/"
           aria-label="MATLYNX home"
-          className="inline-flex items-center rounded-xl bg-black/25 px-3 py-1.5 backdrop-blur-md transition hover:bg-black/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+          className="inline-flex items-center rounded-lg transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
         >
           <Brand
             tone="white"
-            markClassName="h-9 w-9"
+            markClassName="h-9 w-9 shadow-none ring-0"
             wordmarkClassName="text-xl font-bold tracking-[0.03em] text-white"
           />
         </Link>
