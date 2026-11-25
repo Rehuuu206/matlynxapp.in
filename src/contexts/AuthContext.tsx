@@ -1,9 +1,17 @@
 import React, { createContext, useContext, useState, ReactNode } from 'react';
 import { User, AuthState } from '@/types';
-import { getCurrentUser, loginUser, logoutUser, registerUser } from '@/lib/storage';
+import {
+  getCurrentUser,
+  loginUser,
+  loginWithGoogle as loginWithGoogleStorage,
+  logoutUser,
+  registerUser,
+  setCurrentUser,
+} from '@/lib/storage';
 
 interface AuthContextType extends AuthState {
   login: (email: string, password: string) => { success: boolean; error?: string };
+  loginWithGoogle: (email: string) => { success: boolean; user?: User; error?: string };
   register: (user: User) => { success: boolean; error?: string };
   logout: () => void;
 }
@@ -25,11 +33,19 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     return result;
   };
 
+  const loginWithGoogle = (email: string) => {
+    const result = loginWithGoogleStorage(email);
+    if (result.success && result.user) {
+      setAuthState({ user: result.user, isAuthenticated: true });
+    }
+    return result;
+  };
+
   const register = (user: User) => {
     const result = registerUser(user);
     if (result.success) {
-      // Auto-login after registration
-      loginUser(user.email, user.password);
+      // Auto-login after registration, with or without a password.
+      setCurrentUser(user);
       setAuthState({ user, isAuthenticated: true });
     }
     return result;
@@ -41,7 +57,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
 
   return (
-    <AuthContext.Provider value={{ ...authState, login, register, logout }}>
+    <AuthContext.Provider value={{ ...authState, login, loginWithGoogle, register, logout }}>
       {children}
     </AuthContext.Provider>
   );

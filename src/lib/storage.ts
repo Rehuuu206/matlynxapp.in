@@ -36,11 +36,28 @@ export const loginUser = (email: string, password: string): { success: boolean; 
   if (!user) {
     return { success: false, error: 'User not found' };
   }
+  if (user.authProvider === 'google' && !user.password) {
+    return { success: false, error: 'This account uses Google sign-in. Continue with Google instead.' };
+  }
   if (user.password !== password) {
     return { success: false, error: 'Incorrect password' };
   }
-  localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(user));
+  setCurrentUser(user);
   return { success: true, user };
+};
+
+/** Google has already verified the email, so this path checks no password. */
+export const loginWithGoogle = (email: string): { success: boolean; user?: User; error?: string } => {
+  const user = findUserByEmail(email);
+  if (!user) {
+    return { success: false, error: 'No MATLYNX account uses this Google email yet.' };
+  }
+  setCurrentUser(user);
+  return { success: true, user };
+};
+
+export const setCurrentUser = (user: User): void => {
+  localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(user));
 };
 
 export const getCurrentUser = (): User | null => {

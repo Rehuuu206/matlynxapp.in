@@ -9,6 +9,8 @@ import ProtectedRoute from "@/components/ProtectedRoute";
 import ProfileGuard from "@/components/ProfileGuard";
 import RequireAuth from "@/components/RequireAuth";
 import Auth from "@/pages/Auth";
+import Register from "@/pages/Register";
+import AuthCallback from "@/pages/AuthCallback";
 import ForgotPassword from "@/pages/ForgotPassword";
 import LandingPage from "@/pages/LandingPage";
 import Marketplace from "@/pages/Marketplace";
@@ -55,9 +57,10 @@ const DashboardRedirect = () => {
 const AppRoutes = () => (
   <Routes>
     <Route path="/" element={<LandingPage />} />
-    <Route path="/login" element={<Auth mode="login" />} />
-    <Route path="/register" element={<Auth mode="register" />} />
+    <Route path="/login" element={<Auth />} />
+    <Route path="/register" element={<Register />} />
     <Route path="/forgot-password" element={<ForgotPassword />} />
+    <Route path="/auth/callback" element={<AuthCallback />} />
 
     {/* Legacy entry points kept working */}
     <Route path="/auth" element={<Navigate to="/login" replace />} />
