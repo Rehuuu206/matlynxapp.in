@@ -59,10 +59,39 @@ export async function readGoogleSession(): Promise<{ identity?: GoogleIdentity; 
   const providerError = hash.get('error_description') || query.get('error_description');
   if (providerError) return { error: providerError };
 
+  // 1. If tokens are in the hash fragment (implicit flow), set the session explicitly
+  const accessToken = hash.get('access_token');
+  const refreshToken = hash.get('refresh_token');
+  if (accessToken && refreshToken) {
+    const { error: setErr } = await supabase.auth.setSession({
+      access_token: accessToken,
+      refresh_token: refreshToken,
+    });
+    if (setErr) {
+      console.warn('Failed to set Supabase session from hash:', setErr);
+    }
+  }
+
+  // 2. If an auth code is present in the query params (PKCE flow), exchange it
+  const code = query.get('code');
+  if (code) {
+    const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
+    if (exchangeError) return { error: exchangeError.message };
+  }
+
   const { data, error } = await supabase.auth.getSession();
   if (error) return { error: error.message };
 
-  const googleUser = data.session?.user;
+  let googleUser = data.session?.user;
+
+  // Fallback: If session isn't immediately populated in memory, verify user using access token
+  if (!googleUser && accessToken) {
+    const { data: userData } = await supabase.auth.getUser(accessToken);
+    if (userData?.user) {
+      googleUser = userData.user;
+    }
+  }
+
   if (!googleUser) return { error: 'Google did not return a session. Try signing in again.' };
 
   // A leftover email-OTP session must never be mistaken for a Google one.

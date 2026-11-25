@@ -1,7 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Eye, EyeOff, HardHat, Store } from 'lucide-react';
-import AuthShell from '@/components/AuthShell';
+import AuthLayout, {
+  authErrorText,
+  authField,
+  authIconButton,
+  authLabel,
+  authPrimaryButton,
+} from '@/components/AuthLayout';
 import SearchSelect from '@/components/SearchSelect';
 import { useAuth } from '@/contexts/AuthContext';
 import { clearGoogleIdentity, readGoogleIdentity } from '@/lib/googleAuth';
@@ -19,13 +25,6 @@ const STEP_LABELS: Record<Step, string> = {
   verify: 'Step 2 of 3 · Verify email',
   profile: 'Step 3 of 3 · Details',
 };
-
-const fieldClasses =
-  'h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2';
-
-const labelClasses = 'mb-1.5 block text-sm font-medium text-slate-700';
-
-const errorText = 'mt-1 text-xs font-medium text-red-600';
 
 const onlyDigits = (value: string) => value.replace(/\D/g, '').slice(0, 10);
 
@@ -182,10 +181,10 @@ const Register: React.FC = () => {
   };
 
   const roleCardClasses = (value: UserRole) =>
-    `flex h-auto flex-col items-start gap-1 rounded-lg border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 ${
+    `flex h-auto flex-col items-start gap-1 rounded-xl border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1d4ed8] focus-visible:ring-offset-2 ${
       role === value
-        ? 'border-2 border-blue-700 bg-blue-50 text-blue-900'
-        : 'border border-slate-200 bg-white text-slate-700 hover:border-slate-300'
+        ? 'border-2 border-[#111c2e] bg-[#f4f0e8] text-[#111c2e]'
+        : 'border border-[#d9d2c4] bg-white text-[#374151] hover:border-[#c7c1b3]'
     }`;
 
   const copy = googleSignup
@@ -221,7 +220,7 @@ const Register: React.FC = () => {
           clearGoogleIdentity();
           navigate('/login', { replace: true });
         }}
-        className="font-semibold text-blue-700 hover:underline"
+        className="font-semibold text-[#1d4ed8] hover:underline"
       >
         Use a different one
       </button>
@@ -238,7 +237,7 @@ const Register: React.FC = () => {
           setErrors({});
           setFormError('');
         }}
-        className="font-semibold text-blue-700 hover:underline"
+        className="font-semibold text-[#1d4ed8] hover:underline"
       >
         Use a different one
       </button>
@@ -246,27 +245,37 @@ const Register: React.FC = () => {
   ) : (
     <>
       Already registered?{' '}
-      <Link to="/login" className="font-semibold text-blue-700 hover:underline">
+      <Link to="/login" className="font-semibold text-[#1d4ed8] hover:underline">
         Log In
       </Link>
     </>
   );
 
   return (
-    <AuthShell title={copy.title} subtitle={copy.subtitle} eyebrow={copy.eyebrow} footer={footer}>
+    <AuthLayout>
+      {copy.eyebrow && (
+        <p className="text-center text-xs font-semibold uppercase tracking-[0.08em] text-[#8a8272] md:text-left">
+          {copy.eyebrow}
+        </p>
+      )}
+      <h2 className="mt-2 text-center text-[1.9rem] font-bold tracking-tight text-[#111c2e] md:text-left md:text-[2.2rem]">
+        {copy.title}
+      </h2>
+      <p className="mt-2 text-center text-[15px] text-[#5b6472] md:text-left">{copy.subtitle}</p>
+
       {formError && (
         <div
           role="alert"
-          className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm font-medium text-red-700"
+          className="mt-5 rounded-lg border border-[#fecaca] bg-[#fff1f2] p-3 text-sm font-medium text-[#b91c1c]"
         >
           {formError}
         </div>
       )}
 
       {step === 'account' && (
-        <form onSubmit={handleAccount} className="mt-5 space-y-4" noValidate>
+        <form onSubmit={handleAccount} className="mt-7 space-y-4" noValidate>
           <div>
-            <label htmlFor="reg-name" className={labelClasses}>
+            <label htmlFor="reg-name" className={authLabel}>
               Full Name
             </label>
             <input
@@ -276,13 +285,13 @@ const Register: React.FC = () => {
               onChange={(event) => setFullName(event.target.value)}
               placeholder="e.g. Ramesh Patil"
               aria-invalid={Boolean(errors.fullName)}
-              className={fieldClasses}
+              className={authField}
             />
-            {errors.fullName && <p className={errorText}>{errors.fullName}</p>}
+            {errors.fullName && <p className={authErrorText}>{errors.fullName}</p>}
           </div>
 
           <div>
-            <label htmlFor="reg-email" className={labelClasses}>
+            <label htmlFor="reg-email" className={authLabel}>
               Email
             </label>
             <input
@@ -293,13 +302,13 @@ const Register: React.FC = () => {
               onChange={(event) => setEmail(event.target.value)}
               placeholder="you@example.com"
               aria-invalid={Boolean(errors.email)}
-              className={fieldClasses}
+              className={authField}
             />
-            {errors.email && <p className={errorText}>{errors.email}</p>}
+            {errors.email && <p className={authErrorText}>{errors.email}</p>}
           </div>
 
           <div>
-            <label htmlFor="reg-password" className={labelClasses}>
+            <label htmlFor="reg-password" className={authLabel}>
               Create password
             </label>
             <div className="relative">
@@ -311,22 +320,22 @@ const Register: React.FC = () => {
                 onChange={(event) => setPassword(event.target.value)}
                 placeholder="Minimum 6 characters"
                 aria-invalid={Boolean(errors.password)}
-                className={`${fieldClasses} pr-12`}
+                className={`${authField} pr-12`}
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((value) => !value)}
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center rounded-lg text-slate-500 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                className={authIconButton}
               >
-                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
               </button>
             </div>
-            {errors.password && <p className={errorText}>{errors.password}</p>}
+            {errors.password && <p className={authErrorText}>{errors.password}</p>}
           </div>
 
           <div>
-            <label htmlFor="reg-confirm-password" className={labelClasses}>
+            <label htmlFor="reg-confirm-password" className={authLabel}>
               Confirm password
             </label>
             <div className="relative">
@@ -338,40 +347,37 @@ const Register: React.FC = () => {
                 onChange={(event) => setConfirmPassword(event.target.value)}
                 placeholder="Re-enter your password"
                 aria-invalid={Boolean(errors.confirmPassword)}
-                className={`${fieldClasses} pr-12`}
+                className={`${authField} pr-12`}
               />
               <button
                 type="button"
                 onClick={() => setShowConfirmPassword((value) => !value)}
                 aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
-                className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center rounded-lg text-slate-500 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                className={authIconButton}
               >
-                {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                {showConfirmPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
               </button>
             </div>
-            {errors.confirmPassword && <p className={errorText}>{errors.confirmPassword}</p>}
+            {errors.confirmPassword && <p className={authErrorText}>{errors.confirmPassword}</p>}
           </div>
 
-          <button
-            type="submit"
-            disabled={busy}
-            className="h-11 w-full rounded-lg bg-blue-700 text-sm font-semibold text-white hover:bg-blue-800 disabled:cursor-wait disabled:bg-blue-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
-          >
+          <button type="submit" disabled={busy} className={authPrimaryButton}>
             {busy ? 'Sending code…' : 'Send code'}
           </button>
 
           {!isSupabaseConfigured && (
-            <p className="text-xs leading-relaxed text-slate-500">
-              Email codes need the Supabase project URL and anon key in <code>.env.local</code>.
+            <p className="text-xs leading-relaxed text-[#6b7280]">
+              Email codes need the Supabase project URL and anon key in{' '}
+              <code className="text-[#374151]">.env.local</code>.
             </p>
           )}
         </form>
       )}
 
       {step === 'verify' && (
-        <form onSubmit={handleVerify} className="mt-5 space-y-4" noValidate>
+        <form onSubmit={handleVerify} className="mt-7 space-y-4" noValidate>
           <div>
-            <label htmlFor="reg-otp" className={labelClasses}>
+            <label htmlFor="reg-otp" className={authLabel}>
               Verification code
             </label>
             <input
@@ -387,19 +393,15 @@ const Register: React.FC = () => {
               placeholder="123456"
               aria-invalid={Boolean(errors.otp)}
               aria-describedby="reg-otp-hint"
-              className={`${fieldClasses} text-center text-lg font-semibold tracking-[0.3em] tabular-nums`}
+              className={`${authField} text-center text-lg font-semibold tracking-[0.3em] tabular-nums`}
             />
-            {errors.otp && <p className={errorText}>{errors.otp}</p>}
-            <p id="reg-otp-hint" className="mt-1.5 text-xs text-slate-500">
+            {errors.otp && <p className={authErrorText}>{errors.otp}</p>}
+            <p id="reg-otp-hint" className="mt-1.5 text-xs text-[#6b7280]">
               Six digits, valid for one hour. Check the spam folder if it is not there.
             </p>
           </div>
 
-          <button
-            type="submit"
-            disabled={busy}
-            className="h-11 w-full rounded-lg bg-blue-700 text-sm font-semibold text-white hover:bg-blue-800 disabled:cursor-wait disabled:bg-blue-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
-          >
+          <button type="submit" disabled={busy} className={authPrimaryButton}>
             {busy ? 'Checking…' : 'Verify and continue'}
           </button>
 
@@ -408,7 +410,7 @@ const Register: React.FC = () => {
               type="button"
               onClick={handleResend}
               disabled={resendIn > 0 || busy}
-              className="text-xs font-semibold text-blue-700 hover:underline disabled:text-slate-400 disabled:no-underline"
+              className="text-xs font-semibold text-[#1d4ed8] hover:underline disabled:pointer-events-none disabled:opacity-50"
             >
               {resendIn > 0 ? `Resend code in ${resendIn}s` : 'Resend code'}
             </button>
@@ -417,19 +419,19 @@ const Register: React.FC = () => {
       )}
 
       {step === 'profile' && (
-        <form onSubmit={handleProfile} className="mt-5 space-y-4" noValidate>
+        <form onSubmit={handleProfile} className="mt-7 space-y-4" noValidate>
           <div>
-            <span className={labelClasses}>Email</span>
-            <div className="flex h-11 w-full items-center rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm text-slate-700">
+            <span className={authLabel}>Email</span>
+            <div className="flex h-12 w-full items-center rounded-xl border border-[#d9d2c4] bg-[#f4f0e8] px-4 text-[15px] text-[#374151]">
               <span className="truncate">{googleSignup ? pendingGoogle?.email : email}</span>
-              <span className="ml-auto shrink-0 pl-2 text-xs font-medium text-slate-500">
+              <span className="ml-auto shrink-0 pl-2 text-xs font-medium text-[#6b7280]">
                 {googleSignup ? 'Google' : 'Verified'}
               </span>
             </div>
           </div>
 
           <div>
-            <label htmlFor="reg-name" className={labelClasses}>
+            <label htmlFor="reg-name" className={authLabel}>
               Full Name
             </label>
             <input
@@ -439,13 +441,13 @@ const Register: React.FC = () => {
               onChange={(event) => setFullName(event.target.value)}
               placeholder="e.g. Ramesh Patil"
               aria-invalid={Boolean(errors.fullName)}
-              className={fieldClasses}
+              className={authField}
             />
-            {errors.fullName && <p className={errorText}>{errors.fullName}</p>}
+            {errors.fullName && <p className={authErrorText}>{errors.fullName}</p>}
           </div>
 
           <fieldset>
-            <legend className={labelClasses}>I am a…</legend>
+            <legend className={authLabel}>I am a…</legend>
             <div className="grid grid-cols-2 gap-3">
               <button
                 type="button"
@@ -455,7 +457,9 @@ const Register: React.FC = () => {
               >
                 <HardHat className="h-4 w-4" aria-hidden="true" />
                 <span className="text-sm font-semibold">Contractor</span>
-                <span className="text-[11px] leading-snug opacity-80">Buying materials for projects</span>
+                <span className="text-[11px] leading-snug opacity-80">
+                  Buying materials for projects
+                </span>
               </button>
               <button
                 type="button"
@@ -465,17 +469,19 @@ const Register: React.FC = () => {
               >
                 <Store className="h-4 w-4" aria-hidden="true" />
                 <span className="text-sm font-semibold">Dealer</span>
-                <span className="text-[11px] leading-snug opacity-80">Selling materials from my shop</span>
+                <span className="text-[11px] leading-snug opacity-80">
+                  Selling materials from my shop
+                </span>
               </button>
             </div>
           </fieldset>
 
           <div>
-            <label htmlFor="reg-phone" className={labelClasses}>
+            <label htmlFor="reg-phone" className={authLabel}>
               Phone Number
             </label>
-            <div className="flex h-11 overflow-hidden rounded-lg border border-slate-300 bg-white focus-within:ring-2 focus-within:ring-blue-600 focus-within:ring-offset-2">
-              <span className="flex items-center border-r border-slate-200 bg-slate-50 px-3 text-sm font-medium text-slate-600">
+            <div className="flex h-12 overflow-hidden rounded-xl border border-[#d9d2c4] bg-[#f4f0e8] focus-within:border-[#1d4ed8] focus-within:ring-2 focus-within:ring-[#1d4ed8]/30">
+              <span className="flex items-center border-r border-[#d9d2c4] bg-[#eae4d8] px-3 text-sm font-medium text-[#6b7280]">
                 +91
               </span>
               <input
@@ -487,14 +493,14 @@ const Register: React.FC = () => {
                 onChange={(event) => setPhone(onlyDigits(event.target.value))}
                 placeholder="98765 43210"
                 aria-invalid={Boolean(errors.phone)}
-                className="h-full w-full px-3 text-sm text-slate-900 tabular-nums placeholder:text-slate-400 focus:outline-none"
+                className="h-full w-full px-4 text-[15px] text-[#111827] tabular-nums placeholder:text-[#9ca3af] focus:outline-none"
               />
             </div>
-            {errors.phone && <p className={errorText}>{errors.phone}</p>}
+            {errors.phone && <p className={authErrorText}>{errors.phone}</p>}
           </div>
 
           <div>
-            <label htmlFor="reg-city" className={labelClasses}>
+            <label htmlFor="reg-city" className={authLabel}>
               City
             </label>
             <SearchSelect
@@ -510,18 +516,17 @@ const Register: React.FC = () => {
               invalid={Boolean(errors.city)}
               aria-label="City"
             />
-            {errors.city && <p className={errorText}>{errors.city}</p>}
+            {errors.city && <p className={authErrorText}>{errors.city}</p>}
           </div>
 
-          <button
-            type="submit"
-            className="h-11 w-full rounded-lg bg-blue-700 text-sm font-semibold text-white hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
-          >
+          <button type="submit" className={authPrimaryButton}>
             {googleSignup ? 'Save details' : 'Create account'}
           </button>
         </form>
       )}
-    </AuthShell>
+
+      {footer && <div className="mt-6 text-center text-[15px] text-[#374151]">{footer}</div>}
+    </AuthLayout>
   );
 };
 

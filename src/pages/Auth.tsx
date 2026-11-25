@@ -1,16 +1,17 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff } from 'lucide-react';
-import AuthShell from '@/components/AuthShell';
+import AuthLayout, {
+  AuthDivider,
+  authErrorText,
+  authField,
+  authGoogleButton,
+  authIconButton,
+  authLabel,
+  authPrimaryButton,
+} from '@/components/AuthLayout';
 import { useAuth } from '@/contexts/AuthContext';
 import { startGoogleSignIn } from '@/lib/googleAuth';
-
-const fieldClasses =
-  'h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2';
-
-const labelClasses = 'mb-1.5 block text-sm font-medium text-slate-700';
-
-const errorText = 'mt-1 text-xs font-medium text-red-600';
 
 /** Google's four-colour mark, fixed so it never inherits text colour. */
 const GoogleMark: React.FC = () => (
@@ -63,7 +64,6 @@ const Auth: React.FC = () => {
       setGoogleError(result.error);
       setGoogleBusy(false);
     }
-    // On success the page navigates to Google, so the button stays in its busy state.
   };
 
   const handleLogin = (event: React.FormEvent) => {
@@ -83,112 +83,106 @@ const Auth: React.FC = () => {
   };
 
   return (
-    <AuthShell
-      title="Log in to MATLYNX"
-      subtitle="Continue with Google, or use the email and password registered on this device."
-      footer={
-        <>
-          New to MATLYNX?{' '}
-          <Link to="/register" className="font-semibold text-blue-700 hover:underline">
-            Register
-          </Link>
-        </>
-      }
-    >
+    <AuthLayout>
+      <h2 className="text-center text-[2rem] font-bold tracking-tight text-[#111c2e] md:text-left md:text-[2.4rem]">
+        Welcome back
+      </h2>
+      <p className="mt-2 text-center text-[15px] text-[#5b6472] md:text-left">
+        Construction Materials Marketplace
+      </p>
+
       {formError && (
         <div
           role="alert"
-          className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm font-medium text-red-700"
+          className="mt-5 rounded-lg border border-[#fecaca] bg-[#fff1f2] p-3 text-sm font-medium text-[#b91c1c]"
         >
           {formError}
         </div>
       )}
 
-      <div className="mt-5 space-y-4">
-        <button
-          type="button"
-          onClick={handleGoogle}
-          disabled={googleBusy}
-          className="flex h-11 w-full items-center justify-center gap-3 rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-800 hover:bg-slate-50 disabled:cursor-wait disabled:text-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
-        >
-          <GoogleMark />
-          {googleBusy ? 'Opening Google…' : 'Continue with Google'}
-        </button>
+      <button
+        type="button"
+        onClick={handleGoogle}
+        disabled={googleBusy}
+        className={`mt-8 ${authGoogleButton}`}
+      >
+        <GoogleMark />
+        {googleBusy ? 'Opening Google…' : 'Continue with Google'}
+      </button>
 
-        {googleError && (
-          <div
-            role="alert"
-            className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-800"
-          >
-            {googleError}
-          </div>
-        )}
+      {googleError && (
+        <div className="mt-3 rounded-lg border border-[#fde68a] bg-[#fffbeb] p-3 text-xs leading-relaxed text-[#92400e]">
+          {googleError}
+        </div>
+      )}
 
-        <div className="flex items-center gap-3">
-          <span className="h-px flex-1 bg-slate-200" />
-          <span className="text-xs font-medium text-slate-500">or use email</span>
-          <span className="h-px flex-1 bg-slate-200" />
+      <AuthDivider />
+
+      <form onSubmit={handleLogin} className="space-y-5" noValidate>
+        <div>
+          <label htmlFor="login-email" className={authLabel}>
+            Email
+          </label>
+          <input
+            id="login-email"
+            type="email"
+            autoComplete="email"
+            value={loginEmail}
+            onChange={(event) => setLoginEmail(event.target.value)}
+            placeholder="you@example.com"
+            aria-invalid={Boolean(errors.email)}
+            className={authField}
+          />
+          {errors.email && <p className={authErrorText}>{errors.email}</p>}
         </div>
 
-        <form onSubmit={handleLogin} className="space-y-4" noValidate>
-          <div>
-            <label htmlFor="login-email" className={labelClasses}>
-              Email
-            </label>
+        <div>
+          <label htmlFor="login-password" className={authLabel}>
+            Password
+          </label>
+          <div className="relative">
             <input
-              id="login-email"
-              type="email"
-              autoComplete="email"
-              value={loginEmail}
-              onChange={(event) => setLoginEmail(event.target.value)}
-              placeholder="you@example.com"
-              aria-invalid={Boolean(errors.email)}
-              className={fieldClasses}
+              id="login-password"
+              type={showPassword ? 'text' : 'password'}
+              autoComplete="current-password"
+              value={loginPassword}
+              onChange={(event) => setLoginPassword(event.target.value)}
+              placeholder="Enter your password"
+              aria-invalid={Boolean(errors.password)}
+              className={`${authField} pr-12`}
             />
-            {errors.email && <p className={errorText}>{errors.email}</p>}
+            <button
+              type="button"
+              onClick={() => setShowPassword((value) => !value)}
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              className={authIconButton}
+            >
+              {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+            </button>
           </div>
-
-          <div>
-            <label htmlFor="login-password" className={labelClasses}>
-              Password
-            </label>
-            <div className="relative">
-              <input
-                id="login-password"
-                type={showPassword ? 'text' : 'password'}
-                autoComplete="current-password"
-                value={loginPassword}
-                onChange={(event) => setLoginPassword(event.target.value)}
-                placeholder="Enter your password"
-                aria-invalid={Boolean(errors.password)}
-                className={`${fieldClasses} pr-12`}
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword((value) => !value)}
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center rounded-lg text-slate-500 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
-              >
-                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-              </button>
-            </div>
-            {errors.password && <p className={errorText}>{errors.password}</p>}
-            <div className="mt-2 text-right">
-              <Link to="/forgot-password" className="text-xs font-semibold text-blue-700 hover:underline">
-                Forgot password?
-              </Link>
-            </div>
+          {errors.password && <p className={authErrorText}>{errors.password}</p>}
+          <div className="mt-2 text-right">
+            <Link
+              to="/forgot-password"
+              className="text-sm font-medium text-[#374151] hover:text-[#1d4ed8] hover:underline"
+            >
+              Forgot password?
+            </Link>
           </div>
+        </div>
 
-          <button
-            type="submit"
-            className="h-11 w-full rounded-lg bg-blue-700 text-sm font-semibold text-white hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
-          >
-            Log In
-          </button>
-        </form>
-      </div>
-    </AuthShell>
+        <button type="submit" className={authPrimaryButton}>
+          Log In
+        </button>
+      </form>
+
+      <p className="mt-6 text-center text-[15px] text-[#374151]">
+        New to MATLYNX?{' '}
+        <Link to="/register" className="font-semibold text-[#1d4ed8] hover:underline">
+          Register
+        </Link>
+      </p>
+    </AuthLayout>
   );
 };
 
