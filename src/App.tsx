@@ -112,6 +112,16 @@ const AppRoutes = () => (
         }
       />
       <Route
+        path="/dealer/materials"
+        element={
+          <ProtectedRoute allowedRole="dealer">
+            <ProfileGuard>
+              <DealerDashboard />
+            </ProfileGuard>
+          </ProtectedRoute>
+        }
+      />
+      <Route
         path="/dealer/materials/new"
         element={
           <ProtectedRoute allowedRole="dealer">

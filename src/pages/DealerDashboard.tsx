@@ -54,10 +54,18 @@ const DealerDashboard: React.FC = () => {
   }, [user]);
 
   useEffect(() => {
-    if (location.hash === '#materials') {
-      document.getElementById('materials')?.scrollIntoView({ block: 'start' });
+    if (location.hash === '#materials' || location.pathname === '/dealer/materials') {
+      const scroll = () => {
+        const el = document.getElementById('materials');
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      };
+      scroll();
+      const timer = setTimeout(scroll, 120);
+      return () => clearTimeout(timer);
     }
-  }, [location.hash]);
+  }, [location.hash, location.pathname, isLoading]);
 
   if (!user) return null;
 
