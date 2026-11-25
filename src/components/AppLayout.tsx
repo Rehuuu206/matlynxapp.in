@@ -72,12 +72,6 @@ const AppLayout = () => {
     navigate('/login', { replace: true });
   };
 
-  const handleMaterialsClick = () => {
-    setTimeout(() => {
-      document.getElementById('materials')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 60);
-  };
-
   return (
     <div className="flex min-h-screen flex-col bg-slate-50">
       {/* Desktop top bar */}
@@ -96,7 +90,6 @@ const AppLayout = () => {
                 key={item.label}
                 to={item.to}
                 end={item.end}
-                onClick={item.label === 'My Materials' ? handleMaterialsClick : undefined}
                 className={({ isActive }) =>
                   cn(
                     'flex h-16 items-center border-b-2 px-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2',
@@ -167,7 +160,6 @@ const AppLayout = () => {
               to={tab.to}
               end={tab.end}
               aria-label={tab.label}
-              onClick={tab.label === 'My Materials' ? handleMaterialsClick : undefined}
               className={({ isActive }) =>
                 cn(
                   'flex flex-1 flex-col items-center justify-center gap-1 py-1 text-[11px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-600',
