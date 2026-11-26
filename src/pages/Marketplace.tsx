@@ -37,6 +37,7 @@ const Marketplace: React.FC = () => {
   // Search & Filter state
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
   const [query, setQuery] = useState(searchParams.get('q') ?? '');
   const [selectedCategory, setSelectedCategory] = useState<string>(searchParams.get('category') || 'All');
   const [selectedCity, setSelectedCity] = useState<string>('All');
@@ -261,10 +262,36 @@ const Marketplace: React.FC = () => {
         )}
       </div>
 
-      {/* 2. LISTINGS CONTAINER: Direct natural alignment under category pills with zero gap */}
+      {/* 2. LISTINGS CONTAINER: Dynamic fade overlays that trigger on scroll */}
       <div className="relative flex-1 overflow-hidden">
-        {/* SCROLLING LISTINGS: Tight natural spacing right below pills, zero gap, zero glitch */}
+        {/* TOP FADE-BLUR: Invisible at rest (scrollTop === 0), activates smoothly when user scrolls down */}
         <div
+          aria-hidden="true"
+          style={{
+            WebkitBackdropFilter: 'blur(8px)',
+            backdropFilter: 'blur(8px)',
+            WebkitMaskImage: 'linear-gradient(to bottom, rgba(0,0,0,1) 40%, rgba(0,0,0,0) 100%)',
+            maskImage: 'linear-gradient(to bottom, rgba(0,0,0,1) 40%, rgba(0,0,0,0) 100%)',
+          }}
+          className={`pointer-events-none absolute inset-x-0 top-0 z-20 h-9 transition-opacity duration-300 ${
+            isScrolled ? 'opacity-100' : 'opacity-0'
+          }`}
+        />
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-x-0 top-0 z-20 h-9 bg-gradient-to-b from-[#faf8f5] via-[#faf8f5]/80 to-transparent transition-opacity duration-300 ${
+            isScrolled ? 'opacity-100' : 'opacity-0'
+          }`}
+        />
+
+        {/* SCROLLING LISTINGS: Tight natural spacing directly under pills */}
+        <div
+          onScroll={(e) => {
+            const scrolled = e.currentTarget.scrollTop > 5;
+            if (scrolled !== isScrolled) {
+              setIsScrolled(scrolled);
+            }
+          }}
           style={{ WebkitOverflowScrolling: 'touch', transform: 'translateZ(0)' }}
           className="h-full overflow-y-auto overscroll-contain px-4 sm:px-6 lg:px-8 pt-2 pb-32 scrollbar-none [scrollbar-width:none] [-ms-overflow-style:none]"
         >
@@ -286,11 +313,20 @@ const Marketplace: React.FC = () => {
           )}
         </div>
 
-        {/* BOTTOM SUBTLE FADE: Gentle gradient that does not block dock transparency */}
+        {/* BOTTOM FADE-BLUR: Cards fade and blur out as they pass towards the bottom dock */}
         <div
           aria-hidden="true"
-          style={{ transform: 'translateZ(0)' }}
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-16 bg-gradient-to-t from-[#faf8f5]/60 to-transparent"
+          style={{
+            WebkitBackdropFilter: 'blur(8px)',
+            backdropFilter: 'blur(8px)',
+            WebkitMaskImage: 'linear-gradient(to top, rgba(0,0,0,1) 40%, rgba(0,0,0,0) 100%)',
+            maskImage: 'linear-gradient(to top, rgba(0,0,0,1) 40%, rgba(0,0,0,0) 100%)',
+          }}
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-24"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-24 bg-gradient-to-t from-[#faf8f5]/80 to-transparent"
         />
       </div>
 
