@@ -11,13 +11,16 @@ export const BrandMark = ({
   tone?: BrandTone;
 }) => (
   <img
-    src="/logo.png"
+    src="/logo-mark.png"
     alt="MATLYNX"
     className={cn(
-      'h-8 w-8 shrink-0 rounded-lg object-cover shadow-sm',
-      tone === 'white' ? 'ring-1 ring-white/40' : 'ring-1 ring-slate-200/80',
+      'h-8 w-auto shrink-0 object-contain mix-blend-multiply',
       className
     )}
+    onError={(e) => {
+      // Fallback to /logo.png if logo-mark isn't cached
+      (e.currentTarget as HTMLImageElement).src = '/logo.png';
+    }}
   />
 );
 
@@ -36,13 +39,13 @@ const Brand = ({
   showWordmark = true,
   tone = 'brand',
 }: BrandProps) => (
-  <span className={cn('inline-flex items-center gap-2.5', className)}>
+  <span className={cn('inline-flex items-center gap-2', className)}>
     <BrandMark className={markClassName} tone={tone} />
     {showWordmark && (
       <span
         className={cn(
-          'text-lg font-bold tracking-tight',
-          tone === 'white' ? 'text-white' : 'text-slate-900',
+          'text-lg font-black tracking-tight uppercase',
+          tone === 'white' ? 'text-white' : 'text-stone-900',
           wordmarkClassName
         )}
       >

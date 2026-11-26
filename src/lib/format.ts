@@ -28,6 +28,8 @@ const UNIT_LABELS: Record<MaterialUnit, string> = {
   kg: 'Kg',
   ton: 'Tons',
   pieces: 'Pieces',
+  pc: 'Pc',
+  brass: 'Brass',
   cubic_meter: 'Cubic Metre',
   cubic_feet: 'Cubic Feet',
   sq_ft: 'Sq. Ft.',
@@ -36,9 +38,29 @@ const UNIT_LABELS: Record<MaterialUnit, string> = {
   load: 'Loads',
 };
 
+const SHORT_UNIT_LABELS: Record<MaterialUnit, string> = {
+  bags: 'bag',
+  kg: 'kg',
+  ton: 'ton',
+  pieces: 'pc',
+  pc: 'pc',
+  brass: 'brass',
+  cubic_meter: 'm³',
+  cubic_feet: 'cu.ft',
+  sq_ft: 'sq.ft',
+  bundle: 'bundle',
+  box: 'box',
+  load: 'load',
+};
+
 /** "Bags", "Kg", "Cubic Metre" — used after prices and quantities */
 export function formatUnit(unit: MaterialUnit): string {
   return UNIT_LABELS[unit] ?? unit;
+}
+
+/** Short unit notation: "bag", "ton", "pc", "brass" */
+export function formatUnitShort(unit: MaterialUnit | string): string {
+  return SHORT_UNIT_LABELS[unit as MaterialUnit] ?? unit;
 }
 
 /** 23 Nov 2026 */

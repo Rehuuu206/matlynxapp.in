@@ -24,6 +24,8 @@ export type MaterialUnit =
   | 'kg'
   | 'ton'
   | 'pieces'
+  | 'pc'
+  | 'brass'
   | 'cubic_meter'
   | 'sq_ft'
   | 'cubic_feet'
@@ -58,6 +60,8 @@ export interface Material {
   imageUrls?: string[];
   dealerShopName?: string;
   dealerCity?: string;
+  distanceKm?: string | number;
+  distanceKm?: string;
 }
 
 // Auth context state
