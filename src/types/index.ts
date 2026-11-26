@@ -61,6 +61,7 @@ export interface Material {
   dealerShopName?: string;
   dealerCity?: string;
   distanceKm?: string | number;
+  distanceKm?: string;
 }
 
 // Auth context state
