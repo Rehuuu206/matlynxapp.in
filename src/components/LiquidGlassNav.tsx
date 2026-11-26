@@ -87,13 +87,13 @@ export const LiquidGlassNav: React.FC = () => {
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
       style={{
-        // Fully transparent liquid glass with heavy backdrop blur
-        backgroundColor: 'rgba(255, 255, 255, 0.08)',
-        WebkitBackdropFilter: 'blur(30px) saturate(210%)',
-        backdropFilter: 'blur(30px) saturate(210%)',
-        border: '1px solid rgba(255, 255, 255, 0.45)',
+        // 100% Fully transparent with backdrop blur
+        backgroundColor: 'transparent',
+        WebkitBackdropFilter: 'blur(20px)',
+        backdropFilter: 'blur(20px)',
+        border: '1px solid rgba(0, 0, 0, 0.08)',
         boxShadow:
-          '0 12px 36px 0 rgba(0, 0, 0, 0.08), inset 0 1px 1px 0 rgba(255, 255, 255, 0.65), inset 0 -1px 1px 0 rgba(0, 0, 0, 0.02)',
+          '0 8px 32px 0 rgba(0, 0, 0, 0.06), inset 0 1px 1px 0 rgba(255, 255, 255, 0.4)',
       }}
       className={cn(
         'fixed bottom-5 left-1/2 -translate-x-1/2 z-40',
@@ -112,11 +112,11 @@ export const LiquidGlassNav: React.FC = () => {
           style={{
             width: `${100 / tabs.length}%`,
             left: `${(displayedIndex * 100) / tabs.length}%`,
-            backgroundColor: 'rgba(255, 255, 255, 0.28)',
-            border: '1px solid rgba(255, 255, 255, 0.6)',
-            boxShadow: '0 1px 4px rgba(0, 0, 0, 0.05), inset 0 1px 1px rgba(255, 255, 255, 0.8)',
-            WebkitBackdropFilter: 'blur(12px)',
-            backdropFilter: 'blur(12px)',
+            backgroundColor: 'rgba(0, 0, 0, 0.07)',
+            border: '1px solid rgba(0, 0, 0, 0.04)',
+            boxShadow: '0 1px 3px rgba(0, 0, 0, 0.03)',
+            WebkitBackdropFilter: 'blur(8px)',
+            backdropFilter: 'blur(8px)',
           }}
         />
 

@@ -261,26 +261,16 @@ const Marketplace: React.FC = () => {
         )}
       </div>
 
-      {/* 2. LISTINGS CONTAINER WITH SMOOTH TOP & BOTTOM FADE-BLUR OVERLAYS */}
+      {/* 2. LISTINGS CONTAINER WITH BALANCED TOP & BOTTOM FADE OVERLAYS */}
       <div className="relative flex-1 overflow-hidden">
-        {/* TOP FADE-BLUR OVERLAY: Positioned outside the scroll container so it never glitches */}
+        {/* TOP SUBTLE FADE: Matches the bottom fade, smooth and delicate */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 z-20 h-16"
-          style={{
-            WebkitBackdropFilter: 'blur(10px)',
-            backdropFilter: 'blur(10px)',
-            WebkitMaskImage: 'linear-gradient(to bottom, rgba(0,0,0,1) 35%, rgba(0,0,0,0) 100%)',
-            maskImage: 'linear-gradient(to bottom, rgba(0,0,0,1) 35%, rgba(0,0,0,0) 100%)',
-          }}
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 z-20 h-16 bg-gradient-to-b from-[#faf8f5] via-[#faf8f5]/85 to-transparent"
+          className="pointer-events-none absolute inset-x-0 top-0 z-20 h-7 bg-gradient-to-b from-[#faf8f5] to-transparent"
         />
 
         {/* SCROLLING LISTINGS: ONLY the cards scroll smoothly */}
-        <div className="h-full overflow-y-auto overscroll-contain px-4 sm:px-6 lg:px-8 pt-3 pb-36 scrollbar-none [scrollbar-width:none] [-ms-overflow-style:none]">
+        <div className="h-full overflow-y-auto overscroll-contain px-4 sm:px-6 lg:px-8 pt-2 pb-32 scrollbar-none [scrollbar-width:none] [-ms-overflow-style:none]">
           {isLoading ? (
             <MaterialGridSkeleton />
           ) : filtered.length > 0 ? (
@@ -299,20 +289,10 @@ const Marketplace: React.FC = () => {
           )}
         </div>
 
-        {/* BOTTOM FADE-BLUR OVERLAY: Positioned outside the scroll container */}
+        {/* BOTTOM SUBTLE FADE: Gentle gradient that does not block dock transparency */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-32"
-          style={{
-            WebkitBackdropFilter: 'blur(10px)',
-            backdropFilter: 'blur(10px)',
-            WebkitMaskImage: 'linear-gradient(to top, rgba(0,0,0,1) 40%, rgba(0,0,0,0) 100%)',
-            maskImage: 'linear-gradient(to top, rgba(0,0,0,1) 40%, rgba(0,0,0,0) 100%)',
-          }}
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-32 bg-gradient-to-t from-[#faf8f5] via-[#faf8f5]/85 to-transparent"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-16 bg-gradient-to-t from-[#faf8f5]/60 to-transparent"
         />
       </div>
 
