@@ -1,67 +1,114 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Search, X } from 'lucide-react';
+import { SlidersHorizontal, Search, X, Check, ArrowUpDown, MapPin } from 'lucide-react';
 import MaterialCard from '@/components/MaterialCard';
 import EmptyState from '@/components/EmptyState';
-import SelectField from '@/components/SelectField';
 import { MaterialGridSkeleton } from '@/components/Skeletons';
-import { useInitialLoading } from '@/hooks/useInitialLoading';
-import { getActiveMaterials } from '@/lib/storage';
+import { fetchMaterialsFromDb } from '@/lib/materialDb';
 import { resolveDealer } from '@/lib/material';
-import { MATERIAL_CATEGORIES } from '@/lib/catalog';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import type { Material } from '@/types';
 
-type SortOption = 'newest' | 'price-asc' | 'price-desc';
+type SortOption = 'newest' | 'price-asc' | 'price-desc' | 'distance';
 
-const SORT_LABELS: Record<SortOption, string> = {
-  newest: 'Newest First',
-  'price-asc': 'Price: Low to High',
-  'price-desc': 'Price: High to Low',
-};
-
-const CATEGORY_FILTER_OPTIONS = [
-  { value: 'All', label: 'All categories' },
-  ...MATERIAL_CATEGORIES.map((category) => ({ value: category, label: category })),
+const CATEGORY_TABS = [
+  'All',
+  'Cement',
+  'TMT Steel',
+  'Bricks',
+  'Sand',
+  'Aggregates',
+  'Tiles',
+  'Paints',
+  'Electrical',
+  'Plumbing',
 ];
 
-const SORT_OPTIONS = (Object.keys(SORT_LABELS) as SortOption[]).map((value) => ({
-  value,
-  label: SORT_LABELS[value],
-}));
-
 const Marketplace: React.FC = () => {
-  const isLoading = useInitialLoading();
   const [searchParams, setSearchParams] = useSearchParams();
+  const [materials, setMaterials] = useState<Material[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
+  // Search & Filter state
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
   const [query, setQuery] = useState(searchParams.get('q') ?? '');
-  const [city, setCity] = useState('All');
+  const [selectedCategory, setSelectedCategory] = useState<string>(searchParams.get('category') || 'All');
+  const [selectedCity, setSelectedCity] = useState<string>('All');
   const [sort, setSort] = useState<SortOption>('newest');
 
-  const category = searchParams.get('category') || 'All';
+  // Load materials from Supabase Database (with local storage & showcase fallback)
+  useEffect(() => {
+    let mounted = true;
+    const loadData = async () => {
+      try {
+        const data = await fetchMaterialsFromDb();
+        if (mounted) {
+          setMaterials(data.filter((m) => m.isActive));
+        }
+      } finally {
+        if (mounted) {
+          setIsLoading(false);
+        }
+      }
+    };
+    loadData();
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  // Update URL params when category changes
+  const handleCategoryChange = (cat: string) => {
+    setSelectedCategory(cat);
+    const next = new URLSearchParams(searchParams);
+    if (cat === 'All') {
+      next.delete('category');
+    } else {
+      next.set('category', cat);
+    }
+    setSearchParams(next, { replace: true });
+  };
 
   const listings = useMemo(
     () =>
-      getActiveMaterials().map((material: Material) => ({
+      materials.map((material) => ({
         material,
         dealer: resolveDealer(material),
       })),
-    [],
+    [materials],
   );
 
-  const cities = useMemo(() => {
-    const values = new Set<string>();
+  const availableCities = useMemo(() => {
+    const set = new Set<string>();
     listings.forEach(({ dealer }) => {
-      if (dealer.city) values.add(dealer.city);
+      if (dealer.city) set.add(dealer.city);
     });
-    return Array.from(values).sort((a, b) => a.localeCompare(b));
+    return Array.from(set).sort();
   }, [listings]);
 
+  // Filtering and Sorting
   const filtered = useMemo(() => {
     const term = query.trim().toLowerCase();
 
-    const result = listings.filter(({ material, dealer }) => {
-      const matchesCategory = category === 'All' || material.category === category;
-      const matchesCity = city === 'All' || dealer.city === city;
+    const matched = listings.filter(({ material, dealer }) => {
+      // Category match
+      const matCategory = (material.category || '').toLowerCase();
+      const targetCat = selectedCategory.toLowerCase();
+      const matchesCategory =
+        selectedCategory === 'All' ||
+        matCategory === targetCat ||
+        (targetCat === 'tmt steel' && (matCategory.includes('steel') || matCategory.includes('tmt')));
+
+      // City match
+      const matchesCity = selectedCity === 'All' || dealer.city === selectedCity;
+
+      // Query search match
       const matchesTerm =
         !term ||
         [
@@ -74,182 +121,247 @@ const Marketplace: React.FC = () => {
           dealer.city,
         ]
           .filter(Boolean)
-          .some((value) => String(value).toLowerCase().includes(term));
+          .some((v) => String(v).toLowerCase().includes(term));
 
       return matchesCategory && matchesCity && matchesTerm;
     });
 
-    return result.sort((a, b) => {
+    // Sorting
+    return matched.sort((a, b) => {
       if (sort === 'price-asc') return a.material.price - b.material.price;
       if (sort === 'price-desc') return b.material.price - a.material.price;
+      if (sort === 'distance') {
+        const distA = parseFloat(a.material.distanceKm || '99');
+        const distB = parseFloat(b.material.distanceKm || '99');
+        return distA - distB;
+      }
       return new Date(b.material.createdAt).getTime() - new Date(a.material.createdAt).getTime();
     });
-  }, [listings, category, city, query, sort]);
+  }, [listings, selectedCategory, selectedCity, query, sort]);
 
-  const setCategory = (value: string) => {
-    const next = new URLSearchParams(searchParams);
-    if (value === 'All') {
-      next.delete('category');
-    } else {
-      next.set('category', value);
-    }
-    setSearchParams(next, { replace: true });
-  };
-
-  const clearAll = () => {
+  const clearAllFilters = () => {
     setQuery('');
-    setCity('All');
+    setSelectedCategory('All');
+    setSelectedCity('All');
     setSort('newest');
     setSearchParams({}, { replace: true });
   };
 
-  const hasFilters = Boolean(query.trim()) || category !== 'All' || city !== 'All' || sort !== 'newest';
-
   return (
-    <div>
-      <div className="sticky top-14 z-20 -mx-4 mb-4 border-b border-slate-200 bg-white px-4 py-3 sm:-mx-6 sm:px-6 md:top-16 lg:-mx-8 lg:px-8">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-          <div className="relative min-w-0 flex-1">
-            <Search
-              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
-              aria-hidden="true"
-            />
-            <input
-              id="marketplace-search"
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search cement, TMT steel, bricks, brand..."
-              aria-label="Search materials"
-              className="h-11 w-full rounded-lg border border-slate-300 bg-white pl-9 pr-11 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 [&::-webkit-search-cancel-button]:hidden"
-            />
-            {query && (
-              <button
-                type="button"
-                onClick={() => setQuery('')}
-                aria-label="Clear search"
-                className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center rounded-lg text-slate-500 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
-              >
-                <X className="h-4 w-4" aria-hidden="true" />
-              </button>
-            )}
-          </div>
-
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-            <div>
-              <label htmlFor="filter-category" className="sr-only">
-                Category
-              </label>
-              <SelectField
-                id="filter-category"
-                value={category}
-                onChange={setCategory}
-                options={CATEGORY_FILTER_OPTIONS}
-                aria-label="Filter by category"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="filter-city" className="sr-only">
-                City
-              </label>
-              <SelectField
-                id="filter-city"
-                value={city}
-                onChange={setCity}
-                options={[
-                  { value: 'All', label: 'All cities' },
-                  ...cities.map((item) => ({ value: item, label: item })),
-                ]}
-                aria-label="Filter by city"
-              />
-            </div>
-
-            <div className="col-span-2 sm:col-span-1">
-              <label htmlFor="filter-sort" className="sr-only">
-                Sort listings
-              </label>
-              <SelectField
-                id="filter-sort"
-                value={sort}
-                onChange={(value) => setSort(value as SortOption)}
-                options={SORT_OPTIONS}
-                aria-label="Sort listings"
-              />
-            </div>
-          </div>
-        </div>
-
-        {hasFilters && (
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            {query.trim() && (
-              <span className="rounded border border-blue-200 bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700">
-                “{query.trim()}”
-              </span>
-            )}
-            {category !== 'All' && (
-              <span className="rounded border border-blue-200 bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700">
-                {category}
-              </span>
-            )}
-            {city !== 'All' && (
-              <span className="rounded border border-blue-200 bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700">
-                {city}
-              </span>
-            )}
-            {sort !== 'newest' && (
-              <span className="rounded border border-blue-200 bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700">
-                {SORT_LABELS[sort]}
-              </span>
-            )}
+    <div className="space-y-4">
+      {/* Search Input Bar (Toggled or inline when active) */}
+      {isSearchOpen && (
+        <div className="relative animate-in fade-in slide-in-from-top-2 duration-200">
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
+          <input
+            type="search"
+            autoFocus
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search UltraTech, Tata Tiscon, Bricks, Sand..."
+            className="h-11 w-full rounded-2xl border border-stone-200 bg-white pl-10 pr-10 text-sm text-stone-900 shadow-xs placeholder:text-stone-400 focus:border-stone-900 focus:outline-none focus:ring-1 focus:ring-stone-900"
+          />
+          {query ? (
             <button
               type="button"
-              onClick={clearAll}
-              className="text-xs font-semibold text-blue-700 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+              onClick={() => setQuery('')}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700"
             >
-              Clear all
+              <X className="h-4 w-4" />
             </button>
-          </div>
-        )}
-      </div>
-
-      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-        <div>
-          <h1 className="text-xl font-bold tracking-tight text-slate-900 md:text-2xl">Marketplace</h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Live material rates from dealers. Contact the shop directly to confirm.
-          </p>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setIsSearchOpen(false)}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-stone-500 hover:text-stone-800"
+            >
+              Cancel
+            </button>
+          )}
         </div>
-        {listings.length > 0 && (
-          <p className="text-sm tabular-nums text-slate-600">
-            {filtered.length} of {listings.length} listings
-          </p>
-        )}
+      )}
+
+      {/* Top Filter & Category Controls Row matching the exact reference PNG */}
+      <div className="flex items-center gap-2.5">
+        {/* Left Circular Sliders Filter Button */}
+        <button
+          type="button"
+          onClick={() => setIsFilterModalOpen(true)}
+          aria-label="Filter and sort materials"
+          title="Filter and sort options"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-stone-200/90 bg-white text-stone-800 shadow-2xs transition hover:bg-stone-50 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900"
+        >
+          <SlidersHorizontal className="h-5 w-5 stroke-[1.9]" />
+        </button>
+
+        {/* Center Horizontal Category Pills Bar */}
+        <div className="flex flex-1 items-center gap-2 overflow-x-auto py-1 scrollbar-none [scrollbar-width:none] [-ms-overflow-style:none]">
+          {CATEGORY_TABS.map((cat) => {
+            const isSelected = selectedCategory === cat;
+            return (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => handleCategoryChange(cat)}
+                className={`shrink-0 rounded-full px-5 py-2 text-sm font-semibold transition-all duration-200 focus-visible:outline-none active:scale-95 ${
+                  isSelected
+                    ? 'bg-[#111827] text-white shadow-xs'
+                    : 'border border-stone-200/90 bg-white text-stone-700 shadow-2xs hover:bg-stone-50'
+                }`}
+              >
+                {cat}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Right Circular Search Button */}
+        <button
+          type="button"
+          onClick={() => setIsSearchOpen((prev) => !prev)}
+          aria-label="Search listings"
+          title="Search listings"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-stone-200/90 bg-white text-stone-800 shadow-2xs transition hover:bg-stone-50 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900"
+        >
+          <Search className="h-5 w-5 stroke-[1.9]" />
+        </button>
       </div>
 
+      {/* Active Filter summary if applied */}
+      {(query || selectedCity !== 'All' || sort !== 'newest') && (
+        <div className="flex flex-wrap items-center gap-2 pt-1">
+          {query && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-stone-200 px-3 py-1 text-xs font-semibold text-stone-800">
+              "{query}"
+              <X className="h-3 w-3 cursor-pointer" onClick={() => setQuery('')} />
+            </span>
+          )}
+          {selectedCity !== 'All' && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-stone-200 px-3 py-1 text-xs font-semibold text-stone-800">
+              City: {selectedCity}
+              <X className="h-3 w-3 cursor-pointer" onClick={() => setSelectedCity('All')} />
+            </span>
+          )}
+          {sort !== 'newest' && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-stone-200 px-3 py-1 text-xs font-semibold text-stone-800">
+              Sort: {sort === 'price-asc' ? 'Price Low-High' : sort === 'price-desc' ? 'Price High-Low' : 'Nearest'}
+              <X className="h-3 w-3 cursor-pointer" onClick={() => setSort('newest')} />
+            </span>
+          )}
+          <button
+            type="button"
+            onClick={clearAllFilters}
+            className="text-xs font-semibold text-stone-600 underline hover:text-stone-900"
+          >
+            Clear all
+          </button>
+        </div>
+      )}
+
+      {/* 2-Column Responsive Card Grid matching the exact reference PNG */}
       {isLoading ? (
         <MaterialGridSkeleton />
       ) : filtered.length > 0 ? (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
           {filtered.map(({ material }) => (
             <MaterialCard key={material.id} material={material} />
           ))}
         </div>
-      ) : listings.length === 0 ? (
-        <EmptyState
-          title="No materials listed yet"
-          description="Dealers have not published any active listings on this device. Check again once a shop adds stock."
-          actionLabel="Check again"
-          onAction={() => window.location.reload()}
-        />
       ) : (
         <EmptyState
-          title="No materials match your search"
-          description="Try a different material, category or city. Clearing the filters shows every active listing."
-          actionLabel="Clear Filters"
-          onAction={clearAll}
+          title="No materials found"
+          description="Try adjusting your category pill or search term to discover available construction supplies."
+          actionLabel="Reset Filters"
+          onAction={clearAllFilters}
         />
       )}
+
+      {/* Filter & Sort Dialog */}
+      <Dialog open={isFilterModalOpen} onOpenChange={setIsFilterModalOpen}>
+        <DialogContent className="max-w-sm rounded-3xl bg-[#faf8f5] p-6 text-stone-800">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-lg font-bold text-stone-900">
+              <SlidersHorizontal className="h-5 w-5" />
+              Sort & Filters
+            </DialogTitle>
+          </DialogHeader>
+
+          <div className="mt-4 space-y-4 text-xs">
+            {/* Sort Order */}
+            <div>
+              <p className="font-bold text-stone-900 text-sm mb-2 flex items-center gap-1.5">
+                <ArrowUpDown className="h-4 w-4" /> Sort By
+              </p>
+              <div className="grid grid-cols-2 gap-2">
+                {[
+                  { id: 'newest', label: 'Newest First' },
+                  { id: 'distance', label: 'Nearest Distance' },
+                  { id: 'price-asc', label: 'Price: Low to High' },
+                  { id: 'price-desc', label: 'Price: High to Low' },
+                ].map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setSort(opt.id as SortOption)}
+                    className={`flex items-center justify-between rounded-xl p-2.5 text-left border transition ${
+                      sort === opt.id
+                        ? 'border-stone-900 bg-stone-900 text-white font-semibold'
+                        : 'border-stone-200 bg-white text-stone-700 hover:bg-stone-100'
+                    }`}
+                  >
+                    <span>{opt.label}</span>
+                    {sort === opt.id && <Check className="h-3.5 w-3.5" />}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* City Filter */}
+            {availableCities.length > 0 && (
+              <div>
+                <p className="font-bold text-stone-900 text-sm mb-2 flex items-center gap-1.5">
+                  <MapPin className="h-4 w-4" /> Location / City
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedCity('All')}
+                    className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
+                      selectedCity === 'All'
+                        ? 'bg-stone-900 text-white'
+                        : 'bg-white text-stone-700 border border-stone-200 hover:bg-stone-100'
+                    }`}
+                  >
+                    All Locations
+                  </button>
+                  {availableCities.map((city) => (
+                    <button
+                      key={city}
+                      type="button"
+                      onClick={() => setSelectedCity(city)}
+                      className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
+                        selectedCity === city
+                          ? 'bg-stone-900 text-white'
+                          : 'bg-white text-stone-700 border border-stone-200 hover:bg-stone-100'
+                      }`}
+                    >
+                      {city}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setIsFilterModalOpen(false)}
+            className="mt-5 w-full rounded-2xl bg-stone-900 py-3 text-xs font-bold text-white shadow-xs hover:bg-stone-800"
+          >
+            Apply Filters
+          </button>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

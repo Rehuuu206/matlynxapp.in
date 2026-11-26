@@ -1,4 +1,10 @@
 import { User, Material } from '@/types';
+import { INITIAL_SAMPLE_MATERIALS } from '@/lib/initialMaterials';
+import {
+  fetchMaterialsFromSupabase,
+  upsertMaterialToSupabase,
+  deleteMaterialFromSupabase,
+} from '@/lib/supabaseMaterials';
 
 // Storage keys
 const USERS_KEY = 'matlynx_users';
@@ -69,10 +75,23 @@ export const logoutUser = (): void => {
   localStorage.removeItem(CURRENT_USER_KEY);
 };
 
-// Material storage functions
+// Material storage functions with initial canonical seeding
 export const getMaterials = (): Material[] => {
   const data = localStorage.getItem(MATERIALS_KEY);
-  return data ? JSON.parse(data) : [];
+  if (data) {
+    try {
+      const parsed = JSON.parse(data);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        return parsed;
+      }
+    } catch {
+      // Ignore parse errors and re-seed
+    }
+  }
+
+  // Seed with initial canonical materials matching design
+  saveMaterials(INITIAL_SAMPLE_MATERIALS);
+  return INITIAL_SAMPLE_MATERIALS;
 };
 
 export const saveMaterials = (materials: Material[]): void => {
@@ -91,16 +110,21 @@ export const getActiveMaterials = (): Material[] => {
 
 export const addMaterial = (material: Material): void => {
   const materials = getMaterials();
-  materials.push(material);
+  materials.unshift(material);
   saveMaterials(materials);
+  // Async sync with Supabase database
+  upsertMaterialToSupabase(material).catch(() => {});
 };
 
 export const updateMaterial = (id: string, updates: Partial<Material>): void => {
   const materials = getMaterials();
   const index = materials.findIndex(m => m.id === id);
   if (index !== -1) {
-    materials[index] = { ...materials[index], ...updates, updatedAt: new Date().toISOString() };
+    const updated = { ...materials[index], ...updates, updatedAt: new Date().toISOString() };
+    materials[index] = updated;
     saveMaterials(materials);
+    // Async sync with Supabase database
+    upsertMaterialToSupabase(updated).catch(() => {});
   }
 };
 
@@ -108,6 +132,8 @@ export const deleteMaterial = (id: string): void => {
   const materials = getMaterials();
   const filtered = materials.filter(m => m.id !== id);
   saveMaterials(filtered);
+  // Async sync with Supabase database
+  deleteMaterialFromSupabase(id).catch(() => {});
 };
 
 export const toggleMaterialActive = (id: string): void => {
@@ -117,7 +143,19 @@ export const toggleMaterialActive = (id: string): void => {
     material.isActive = !material.isActive;
     material.updatedAt = new Date().toISOString();
     saveMaterials(materials);
+    // Async sync with Supabase database
+    upsertMaterialToSupabase(material).catch(() => {});
   }
+};
+
+/** Syncs materials from Supabase if table is present */
+export const syncMaterialsFromDatabase = async (): Promise<Material[]> => {
+  const remote = await fetchMaterialsFromSupabase();
+  if (remote && remote.length > 0) {
+    saveMaterials(remote);
+    return remote;
+  }
+  return getMaterials();
 };
 
 // Generate unique ID

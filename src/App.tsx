@@ -94,6 +94,14 @@ const AppRoutes = () => (
         }
       />
       <Route
+        path="/orders"
+        element={
+          <RequireAuth>
+            <MyInquiries />
+          </RequireAuth>
+        }
+      />
+      <Route
         path="/inquiries/:id"
         element={
           <RequireAuth>
