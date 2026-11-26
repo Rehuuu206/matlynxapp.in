@@ -261,19 +261,12 @@ const Marketplace: React.FC = () => {
         )}
       </div>
 
-      {/* 2. LISTINGS CONTAINER WITH BALANCED TOP & BOTTOM FADE OVERLAYS */}
+      {/* 2. LISTINGS CONTAINER: Direct natural alignment under category pills with zero gap */}
       <div className="relative flex-1 overflow-hidden">
-        {/* TOP SUBTLE FADE: Cards pass under smoothly when scrolled up */}
-        <div
-          aria-hidden="true"
-          style={{ transform: 'translateZ(0)' }}
-          className="pointer-events-none absolute inset-x-0 top-0 z-20 h-6 bg-gradient-to-b from-[#faf8f5] to-transparent"
-        />
-
-        {/* SCROLLING LISTINGS: Placed lower (pt-5) so top 2 cards are completely visible when unscrolled */}
+        {/* SCROLLING LISTINGS: Tight natural spacing right below pills, zero gap, zero glitch */}
         <div
           style={{ WebkitOverflowScrolling: 'touch', transform: 'translateZ(0)' }}
-          className="h-full overflow-y-auto overscroll-contain px-4 sm:px-6 lg:px-8 pt-5 pb-36 scrollbar-none [scrollbar-width:none] [-ms-overflow-style:none]"
+          className="h-full overflow-y-auto overscroll-contain px-4 sm:px-6 lg:px-8 pt-2 pb-32 scrollbar-none [scrollbar-width:none] [-ms-overflow-style:none]"
         >
           {isLoading ? (
             <MaterialGridSkeleton />
@@ -297,7 +290,7 @@ const Marketplace: React.FC = () => {
         <div
           aria-hidden="true"
           style={{ transform: 'translateZ(0)' }}
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-14 bg-gradient-to-t from-[#faf8f5]/60 to-transparent"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-16 bg-gradient-to-t from-[#faf8f5]/60 to-transparent"
         />
       </div>
 

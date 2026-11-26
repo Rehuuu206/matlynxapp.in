@@ -16,7 +16,9 @@ export const LiquidGlassNav: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const navRef = useRef<HTMLDivElement>(null);
-  const [isSliding, setIsSliding] = useState(false);
+
+  const [isDragging, setIsDragging] = useState(false);
+  const [dragProgress, setDragProgress] = useState<number | null>(null);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
   const role = user?.role || 'contractor';
@@ -59,33 +61,64 @@ export const LiquidGlassNav: React.FC = () => {
   };
 
   const activeIndex = getActiveIndex();
-  const displayedIndex = hoveredIndex !== null ? hoveredIndex : activeIndex;
 
-  // Touch slide gesture support
-  const handleTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
+  // Unified fluid iOS hold-and-swipe touch/pointer gesture
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!navRef.current) return;
-    setIsSliding(true);
+    (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+    setIsDragging(true);
     const rect = navRef.current.getBoundingClientRect();
-    const touchX = e.touches[0].clientX - rect.left;
+    const touchX = e.clientX - rect.left;
     const tabWidth = rect.width / tabs.length;
-    const targetIndex = Math.min(Math.max(0, Math.floor(touchX / tabWidth)), tabs.length - 1);
-    setHoveredIndex(targetIndex);
+    const progress = Math.max(0, Math.min(tabs.length - 1, (touchX - tabWidth / 2) / tabWidth));
+    setDragProgress(progress);
   };
 
-  const handleTouchEnd = () => {
-    if (hoveredIndex !== null && hoveredIndex !== activeIndex) {
-      navigate(tabs[hoveredIndex].to);
-    }
-    setIsSliding(false);
-    setHoveredIndex(null);
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!isDragging || !navRef.current) return;
+    const rect = navRef.current.getBoundingClientRect();
+    const touchX = e.clientX - rect.left;
+    const tabWidth = rect.width / tabs.length;
+    // Fluid continuous offset tracking finger in real time
+    const progress = Math.max(0, Math.min(tabs.length - 1, (touchX - tabWidth / 2) / tabWidth));
+    setDragProgress(progress);
   };
+
+  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!isDragging) return;
+    try {
+      (e.currentTarget as HTMLElement).releasePointerCapture?.(e.pointerId);
+    } catch {
+      // Ignore if pointer capture was already released
+    }
+    if (dragProgress !== null) {
+      const nearest = Math.round(dragProgress);
+      if (nearest !== activeIndex && tabs[nearest]) {
+        navigate(tabs[nearest].to);
+      }
+    }
+    setIsDragging(false);
+    setDragProgress(null);
+  };
+
+  // Compute displayed position
+  const activePosition =
+    dragProgress !== null
+      ? dragProgress
+      : hoveredIndex !== null
+      ? hoveredIndex
+      : activeIndex;
+
+  const currentTabHighlight = Math.round(activePosition);
 
   return (
     <nav
       ref={navRef}
       aria-label="Liquid Glass Bottom Navigation"
-      onTouchMove={handleTouchMove}
-      onTouchEnd={handleTouchEnd}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerUp}
+      onPointerCancel={handlePointerUp}
       style={{
         // 100% Fully transparent with backdrop blur
         backgroundColor: 'transparent',
@@ -94,6 +127,7 @@ export const LiquidGlassNav: React.FC = () => {
         border: '1px solid rgba(0, 0, 0, 0.08)',
         boxShadow:
           '0 8px 32px 0 rgba(0, 0, 0, 0.06), inset 0 1px 1px 0 rgba(255, 255, 255, 0.4)',
+        touchAction: 'none',
       }}
       className={cn(
         'fixed bottom-5 left-1/2 -translate-x-1/2 z-40',
@@ -103,15 +137,17 @@ export const LiquidGlassNav: React.FC = () => {
       )}
     >
       <div className="relative flex items-center justify-between">
-        {/* iOS-Style Sliding Active Pill Indicator */}
+        {/* iOS-Style Fluid Sliding Active Pill Indicator */}
         <div
           className={cn(
             'absolute top-0 bottom-0 rounded-full pointer-events-none',
-            isSliding ? 'transition-none' : 'transition-all duration-300 ease-[cubic-bezier(0.25,1,0.5,1)]'
+            isDragging
+              ? 'transition-none scale-x-[1.04]'
+              : 'transition-all duration-300 ease-[cubic-bezier(0.25,1,0.5,1)]'
           )}
           style={{
             width: `${100 / tabs.length}%`,
-            left: `${(displayedIndex * 100) / tabs.length}%`,
+            left: `${(activePosition * 100) / tabs.length}%`,
             backgroundColor: 'rgba(0, 0, 0, 0.07)',
             border: '1px solid rgba(0, 0, 0, 0.04)',
             boxShadow: '0 1px 3px rgba(0, 0, 0, 0.03)',
@@ -123,13 +159,15 @@ export const LiquidGlassNav: React.FC = () => {
         {/* Tab Buttons */}
         {tabs.map((tab, idx) => {
           const Icon = tab.icon;
-          const isHoveredOrActive = idx === displayedIndex;
+          const isSelected = idx === currentTabHighlight;
 
           return (
             <button
               key={tab.id}
               type="button"
-              onClick={() => navigate(tab.to)}
+              onClick={() => {
+                if (!isDragging) navigate(tab.to);
+              }}
               onMouseEnter={() => setHoveredIndex(idx)}
               onMouseLeave={() => setHoveredIndex(null)}
               className={cn(
@@ -141,7 +179,7 @@ export const LiquidGlassNav: React.FC = () => {
               <Icon
                 className={cn(
                   'h-5 w-5 transition-colors duration-200',
-                  isHoveredOrActive
+                  isSelected
                     ? 'text-stone-900 stroke-[2.3]'
                     : 'text-stone-600 stroke-[1.8]'
                 )}
@@ -149,7 +187,7 @@ export const LiquidGlassNav: React.FC = () => {
               <span
                 className={cn(
                   'mt-0.5 text-[11px] font-medium transition-colors duration-200',
-                  isHoveredOrActive ? 'font-bold text-stone-900' : 'text-stone-600'
+                  isSelected ? 'font-bold text-stone-900' : 'text-stone-600'
                 )}
               >
                 {tab.label}
