@@ -1,14 +1,16 @@
 import React from 'react';
-import { Link, Outlet } from 'react-router-dom';
+import { Link, Outlet, useLocation } from 'react-router-dom';
 import Brand from '@/components/Brand';
 import { MenuDrawer } from '@/components/MenuDrawer';
 import { LiquidGlassNav } from '@/components/LiquidGlassNav';
 import { useAuth } from '@/contexts/AuthContext';
 import { useProfile } from '@/contexts/ProfileContext';
+import { cn } from '@/lib/utils';
 
 const AppLayout: React.FC = () => {
   const { user } = useAuth();
   const { profile } = useProfile();
+  const location = useLocation();
 
   if (!user) {
     return <Outlet />;
@@ -17,11 +19,12 @@ const AppLayout: React.FC = () => {
   const role = user.role;
   const home = role === 'dealer' ? '/dealer' : '/marketplace';
   const roleLabel = role === 'dealer' ? 'Dealer' : 'Contractor';
+  const isMarketplace = location.pathname === '/marketplace' || location.pathname === '/';
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#faf8f5] text-stone-900 selection:bg-stone-900 selection:text-white">
-      {/* Top Header matching reference design */}
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-stone-200/70 bg-[#faf8f5]/95 px-4 backdrop-blur-md transition-all sm:px-6">
+    <div className="flex h-screen w-full flex-col overflow-hidden bg-[#faf8f5] text-stone-900 selection:bg-stone-900 selection:text-white">
+      {/* Top Header: Fixed at the very top, NEVER scrolls */}
+      <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between border-b border-stone-200/70 bg-[#faf8f5]/95 px-4 backdrop-blur-md transition-all sm:px-6">
         {/* Left: 3-lines Hamburger Menu (opens Terms, Privacy, Settings) */}
         <div className="flex items-center">
           <MenuDrawer />
@@ -44,22 +47,20 @@ const AppLayout: React.FC = () => {
         </div>
       </header>
 
-      {/* Main Page Content */}
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 pt-3 pb-32 sm:px-6 lg:px-8">
+      {/* Main Body:
+          - On Marketplace: flex-1 flex-col overflow-hidden (Marketplace handles its own internal listing scroll)
+          - On other pages: flex-1 overflow-y-auto (scrolls normally)
+      */}
+      <main
+        className={cn(
+          'relative mx-auto flex w-full max-w-7xl flex-1 flex-col',
+          isMarketplace ? 'overflow-hidden' : 'overflow-y-auto px-4 pt-4 pb-32 sm:px-6 lg:px-8'
+        )}
+      >
         <Outlet />
       </main>
 
-      {/* Fade Blur Scroll Mask: listings blur gracefully as user scrolls behind the dock */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 bottom-0 z-30 h-28 bg-gradient-to-t from-[#faf8f5] via-[#faf8f5]/75 to-transparent backdrop-blur-[5px]"
-        style={{
-          WebkitMaskImage: 'linear-gradient(to top, rgba(0,0,0,1) 45%, rgba(0,0,0,0) 100%)',
-          maskImage: 'linear-gradient(to top, rgba(0,0,0,1) 45%, rgba(0,0,0,0) 100%)',
-        }}
-      />
-
-      {/* Bottom Floating Liquid Glass Navigation Bar with iOS Slide Animation */}
+      {/* Floating Liquid Glass Bottom Navigation Bar */}
       <LiquidGlassNav />
     </div>
   );

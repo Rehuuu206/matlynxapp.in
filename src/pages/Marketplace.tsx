@@ -148,133 +148,161 @@ const Marketplace: React.FC = () => {
   };
 
   return (
-    <div className="space-y-4">
-      {/* Search Input Bar (Toggled or inline when active) */}
-      {isSearchOpen && (
-        <div className="relative animate-in fade-in slide-in-from-top-2 duration-200">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
-          <input
-            type="search"
-            autoFocus
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search UltraTech, Tata Tiscon, Bricks, Sand..."
-            className="h-11 w-full rounded-2xl border border-stone-200 bg-white pl-10 pr-10 text-sm text-stone-900 shadow-xs placeholder:text-stone-400 focus:border-stone-900 focus:outline-none focus:ring-1 focus:ring-stone-900"
-          />
-          {query ? (
-            <button
-              type="button"
-              onClick={() => setQuery('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setIsSearchOpen(false)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-stone-500 hover:text-stone-800"
-            >
-              Cancel
-            </button>
-          )}
-        </div>
-      )}
-
-      {/* Top Filter & Category Controls Row matching the exact reference PNG */}
-      <div className="flex items-center gap-2.5">
-        {/* Left Circular Sliders Filter Button */}
-        <button
-          type="button"
-          onClick={() => setIsFilterModalOpen(true)}
-          aria-label="Filter and sort materials"
-          title="Filter and sort options"
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-stone-200/90 bg-white text-stone-800 shadow-2xs transition hover:bg-stone-50 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900"
-        >
-          <SlidersHorizontal className="h-5 w-5 stroke-[1.9]" />
-        </button>
-
-        {/* Center Horizontal Category Pills Bar */}
-        <div className="flex flex-1 items-center gap-2 overflow-x-auto py-1 scrollbar-none [scrollbar-width:none] [-ms-overflow-style:none]">
-          {CATEGORY_TABS.map((cat) => {
-            const isSelected = selectedCategory === cat;
-            return (
+    <div className="relative flex h-full w-full flex-col overflow-hidden">
+      {/* 1. FIXED TOP CONTROLS: Never scrolls when user browses listings */}
+      <div className="shrink-0 bg-[#faf8f5] px-4 pt-3 pb-2.5 sm:px-6 lg:px-8 space-y-2 z-20">
+        {/* Search Input Bar (Toggled or inline when active) */}
+        {isSearchOpen && (
+          <div className="relative animate-in fade-in slide-in-from-top-2 duration-200">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
+            <input
+              type="search"
+              autoFocus
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search UltraTech, Tata Tiscon, Bricks, Sand..."
+              className="h-11 w-full rounded-2xl border border-stone-200 bg-white pl-10 pr-10 text-sm text-stone-900 shadow-xs placeholder:text-stone-400 focus:border-stone-900 focus:outline-none focus:ring-1 focus:ring-stone-900"
+            />
+            {query ? (
               <button
-                key={cat}
                 type="button"
-                onClick={() => handleCategoryChange(cat)}
-                className={`shrink-0 rounded-full px-5 py-2 text-sm font-semibold transition-all duration-200 focus-visible:outline-none active:scale-95 ${
-                  isSelected
-                    ? 'bg-[#111827] text-white shadow-xs'
-                    : 'border border-stone-200/90 bg-white text-stone-700 shadow-2xs hover:bg-stone-50'
-                }`}
+                onClick={() => setQuery('')}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700"
               >
-                {cat}
+                <X className="h-4 w-4" />
               </button>
-            );
-          })}
-        </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setIsSearchOpen(false)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-stone-500 hover:text-stone-800"
+              >
+                Cancel
+              </button>
+            )}
+          </div>
+        )}
 
-        {/* Right Circular Search Button */}
-        <button
-          type="button"
-          onClick={() => setIsSearchOpen((prev) => !prev)}
-          aria-label="Search listings"
-          title="Search listings"
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-stone-200/90 bg-white text-stone-800 shadow-2xs transition hover:bg-stone-50 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900"
-        >
-          <Search className="h-5 w-5 stroke-[1.9]" />
-        </button>
-      </div>
-
-      {/* Active Filter summary if applied */}
-      {(query || selectedCity !== 'All' || sort !== 'newest') && (
-        <div className="flex flex-wrap items-center gap-2 pt-1">
-          {query && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-stone-200 px-3 py-1 text-xs font-semibold text-stone-800">
-              "{query}"
-              <X className="h-3 w-3 cursor-pointer" onClick={() => setQuery('')} />
-            </span>
-          )}
-          {selectedCity !== 'All' && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-stone-200 px-3 py-1 text-xs font-semibold text-stone-800">
-              City: {selectedCity}
-              <X className="h-3 w-3 cursor-pointer" onClick={() => setSelectedCity('All')} />
-            </span>
-          )}
-          {sort !== 'newest' && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-stone-200 px-3 py-1 text-xs font-semibold text-stone-800">
-              Sort: {sort === 'price-asc' ? 'Price Low-High' : sort === 'price-desc' ? 'Price High-Low' : 'Nearest'}
-              <X className="h-3 w-3 cursor-pointer" onClick={() => setSort('newest')} />
-            </span>
-          )}
+        {/* Top Controls Row: Filter button, Category Pills, Search button */}
+        <div className="flex items-center gap-2.5">
+          {/* Left Circular Sliders Filter Button */}
           <button
             type="button"
-            onClick={clearAllFilters}
-            className="text-xs font-semibold text-stone-600 underline hover:text-stone-900"
+            onClick={() => setIsFilterModalOpen(true)}
+            aria-label="Filter and sort materials"
+            title="Filter and sort options"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-stone-200/90 bg-white text-stone-800 shadow-2xs transition hover:bg-stone-50 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900"
           >
-            Clear all
+            <SlidersHorizontal className="h-5 w-5 stroke-[1.9]" />
+          </button>
+
+          {/* Center Horizontal Category Pills Bar */}
+          <div className="flex flex-1 items-center gap-2 overflow-x-auto py-1 scrollbar-none [scrollbar-width:none] [-ms-overflow-style:none]">
+            {CATEGORY_TABS.map((cat) => {
+              const isSelected = selectedCategory === cat;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => handleCategoryChange(cat)}
+                  className={`shrink-0 rounded-full px-5 py-2 text-sm font-semibold transition-all duration-200 focus-visible:outline-none active:scale-95 ${
+                    isSelected
+                      ? 'bg-[#111827] text-white shadow-xs'
+                      : 'border border-stone-200/90 bg-white text-stone-700 shadow-2xs hover:bg-stone-50'
+                  }`}
+                >
+                  {cat}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Right Circular Search Button */}
+          <button
+            type="button"
+            onClick={() => setIsSearchOpen((prev) => !prev)}
+            aria-label="Search listings"
+            title="Search listings"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-stone-200/90 bg-white text-stone-800 shadow-2xs transition hover:bg-stone-50 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900"
+          >
+            <Search className="h-5 w-5 stroke-[1.9]" />
           </button>
         </div>
-      )}
 
-      {/* 2-Column Responsive Card Grid matching the exact reference PNG */}
-      {isLoading ? (
-        <MaterialGridSkeleton />
-      ) : filtered.length > 0 ? (
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
-          {filtered.map(({ material }) => (
-            <MaterialCard key={material.id} material={material} />
-          ))}
-        </div>
-      ) : (
-        <EmptyState
-          title="No materials found"
-          description="Try adjusting your category pill or search term to discover available construction supplies."
-          actionLabel="Reset Filters"
-          onAction={clearAllFilters}
+        {/* Active Filter summary if applied */}
+        {(query || selectedCity !== 'All' || sort !== 'newest') && (
+          <div className="flex flex-wrap items-center gap-2 pt-0.5">
+            {query && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-stone-200 px-3 py-0.5 text-xs font-semibold text-stone-800">
+                "{query}"
+                <X className="h-3 w-3 cursor-pointer" onClick={() => setQuery('')} />
+              </span>
+            )}
+            {selectedCity !== 'All' && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-stone-200 px-3 py-0.5 text-xs font-semibold text-stone-800">
+                City: {selectedCity}
+                <X className="h-3 w-3 cursor-pointer" onClick={() => setSelectedCity('All')} />
+              </span>
+            )}
+            {sort !== 'newest' && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-stone-200 px-3 py-0.5 text-xs font-semibold text-stone-800">
+                Sort: {sort === 'price-asc' ? 'Price Low-High' : sort === 'price-desc' ? 'Price High-Low' : 'Nearest'}
+                <X className="h-3 w-3 cursor-pointer" onClick={() => setSort('newest')} />
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={clearAllFilters}
+              className="text-xs font-semibold text-stone-600 underline hover:text-stone-900"
+            >
+              Clear all
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* 2. ONLY LISTINGS SCROLL AREA: The cards scroll smoothly while top stays locked */}
+      <div className="relative flex-1 overflow-y-auto overscroll-contain px-4 sm:px-6 lg:px-8 pt-1.5 pb-36 scrollbar-none [scrollbar-width:none] [-ms-overflow-style:none]">
+        {/* Subtle top blur gradient right under the pills */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none sticky top-0 -mt-1.5 mb-1 z-10 h-3 w-full bg-gradient-to-b from-[#faf8f5] to-transparent"
         />
-      )}
+
+        {/* 2-Column Responsive Card Grid */}
+        {isLoading ? (
+          <MaterialGridSkeleton />
+        ) : filtered.length > 0 ? (
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
+            {filtered.map(({ material }) => (
+              <MaterialCard key={material.id} material={material} />
+            ))}
+          </div>
+        ) : (
+          <EmptyState
+            title="No materials found"
+            description="Try adjusting your category pill or search term to discover available construction supplies."
+            actionLabel="Reset Filters"
+            onAction={clearAllFilters}
+          />
+        )}
+      </div>
+
+      {/* 3. FADE-BLUR SCROLL EFFECT: Cards blur and fade seamlessly before reaching the liquid glass bar */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-32"
+        style={{
+          WebkitBackdropFilter: 'blur(10px)',
+          backdropFilter: 'blur(10px)',
+          WebkitMaskImage: 'linear-gradient(to top, rgba(0,0,0,1) 40%, rgba(0,0,0,0) 100%)',
+          maskImage: 'linear-gradient(to top, rgba(0,0,0,1) 40%, rgba(0,0,0,0) 100%)',
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-32 bg-gradient-to-t from-[#faf8f5] via-[#faf8f5]/80 to-transparent"
+      />
 
       {/* Filter & Sort Dialog */}
       <Dialog open={isFilterModalOpen} onOpenChange={setIsFilterModalOpen}>

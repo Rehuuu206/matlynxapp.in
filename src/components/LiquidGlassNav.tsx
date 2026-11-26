@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect } from 'react';
+import React, { useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Home, MessageSquare, Receipt, UserRound } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
@@ -52,9 +52,9 @@ export const LiquidGlassNav: React.FC = () => {
   // Determine active index based on route
   const getActiveIndex = () => {
     const current = location.pathname;
-    if (current.startsWith('/orders')) return 2; // Orders
-    if (current.startsWith('/inquiries')) return 1; // Inquiries
-    if (current.includes('profile')) return 3; // Profile
+    if (current.startsWith('/orders')) return 2;
+    if (current.startsWith('/inquiries')) return 1;
+    if (current.includes('profile')) return 3;
     return 0; // Default marketplace
   };
 
@@ -86,14 +86,19 @@ export const LiquidGlassNav: React.FC = () => {
       aria-label="Liquid Glass Bottom Navigation"
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
+      style={{
+        // Explicit inline styles to guarantee browser support for liquid glass
+        backgroundColor: 'rgba(255, 255, 255, 0.42)',
+        WebkitBackdropFilter: 'blur(24px) saturate(190%)',
+        backdropFilter: 'blur(24px) saturate(190%)',
+        border: '1px solid rgba(255, 255, 255, 0.65)',
+        boxShadow:
+          '0 12px 36px 0 rgba(0, 0, 0, 0.1), 0 2px 8px 0 rgba(0, 0, 0, 0.04), inset 0 1px 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 2px 0 rgba(0, 0, 0, 0.04)',
+      }}
       className={cn(
         'fixed bottom-5 left-1/2 -translate-x-1/2 z-40',
         'w-[92%] max-w-sm sm:max-w-md',
         'rounded-full p-1.5',
-        // Liquid glass backdrop styling
-        'bg-white/75 backdrop-blur-2xl backdrop-saturate-150',
-        'border border-white/60',
-        'shadow-[0_12px_36px_rgba(0,0,0,0.08),0_2px_6px_rgba(0,0,0,0.04)]',
         'select-none transition-all duration-300'
       )}
     >
@@ -101,20 +106,23 @@ export const LiquidGlassNav: React.FC = () => {
         {/* iOS-Style Sliding Active Pill Indicator */}
         <div
           className={cn(
-            'absolute top-0 bottom-0 rounded-full',
-            'bg-stone-200/60 shadow-xs backdrop-blur-sm border border-white/40',
+            'absolute top-0 bottom-0 rounded-full pointer-events-none',
             isSliding ? 'transition-none' : 'transition-all duration-300 ease-[cubic-bezier(0.25,1,0.5,1)]'
           )}
           style={{
             width: `${100 / tabs.length}%`,
             left: `${(displayedIndex * 100) / tabs.length}%`,
+            backgroundColor: 'rgba(0, 0, 0, 0.07)',
+            border: '1px solid rgba(255, 255, 255, 0.55)',
+            boxShadow: '0 1px 3px rgba(0, 0, 0, 0.05), inset 0 1px 1px rgba(255, 255, 255, 0.8)',
+            WebkitBackdropFilter: 'blur(8px)',
+            backdropFilter: 'blur(8px)',
           }}
         />
 
         {/* Tab Buttons */}
         {tabs.map((tab, idx) => {
           const Icon = tab.icon;
-          const isActive = idx === activeIndex;
           const isHoveredOrActive = idx === displayedIndex;
 
           return (
