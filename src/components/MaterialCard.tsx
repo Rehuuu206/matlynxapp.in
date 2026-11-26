@@ -45,7 +45,7 @@ const MaterialCard: React.FC<MaterialCardProps> = ({ material }) => {
   };
 
   return (
-    <article className="group relative flex flex-col justify-between overflow-hidden rounded-2xl sm:rounded-3xl border border-[#ece8df] bg-white shadow-[0_2px_8px_rgba(0,0,0,0.03)] hover:shadow-md transition-all duration-200">
+    <article className="group relative flex flex-col justify-between overflow-hidden rounded-2xl sm:rounded-3xl border border-[#ece8df] bg-white shadow-[0_2px_8px_rgba(0,0,0,0.03)] sm:hover:shadow-md transition-shadow duration-200">
       <Link
         to={`/materials/${material.id}`}
         aria-label={`View details for ${material.name}`}
@@ -58,7 +58,7 @@ const MaterialCard: React.FC<MaterialCardProps> = ({ material }) => {
               src={cover}
               alt={material.name}
               loading="lazy"
-              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+              className="h-full w-full object-cover transition-transform duration-300 sm:group-hover:scale-105"
             />
           ) : (
             <div className="flex h-full flex-col items-center justify-center gap-1 text-stone-400">

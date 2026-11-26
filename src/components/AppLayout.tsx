@@ -23,8 +23,8 @@ const AppLayout: React.FC = () => {
 
   return (
     <div className="flex h-screen w-full flex-col overflow-hidden bg-[#faf8f5] text-stone-900 selection:bg-stone-900 selection:text-white">
-      {/* Top Header: Fixed at the very top, NEVER scrolls */}
-      <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between border-b border-stone-200/70 bg-[#faf8f5]/95 px-4 backdrop-blur-md transition-all sm:px-6">
+      {/* Top Header: Solid locked at top, never recalculates or shifts */}
+      <header className="shrink-0 z-30 flex h-14 items-center justify-between border-b border-stone-200/70 bg-[#faf8f5] px-4 sm:px-6">
         {/* Left: 3-lines Hamburger Menu (opens Terms, Privacy, Settings) */}
         <div className="flex items-center">
           <MenuDrawer />
@@ -47,10 +47,7 @@ const AppLayout: React.FC = () => {
         </div>
       </header>
 
-      {/* Main Body:
-          - On Marketplace: flex-1 flex-col overflow-hidden (Marketplace handles its own internal listing scroll)
-          - On other pages: flex-1 overflow-y-auto (scrolls normally)
-      */}
+      {/* Main Body */}
       <main
         className={cn(
           'relative mx-auto flex w-full max-w-7xl flex-1 flex-col',
