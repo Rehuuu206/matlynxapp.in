@@ -87,13 +87,13 @@ export const LiquidGlassNav: React.FC = () => {
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
       style={{
-        // Explicit inline styles to guarantee browser support for liquid glass
-        backgroundColor: 'rgba(255, 255, 255, 0.42)',
-        WebkitBackdropFilter: 'blur(24px) saturate(190%)',
-        backdropFilter: 'blur(24px) saturate(190%)',
-        border: '1px solid rgba(255, 255, 255, 0.65)',
+        // Fully transparent liquid glass with heavy backdrop blur
+        backgroundColor: 'rgba(255, 255, 255, 0.08)',
+        WebkitBackdropFilter: 'blur(30px) saturate(210%)',
+        backdropFilter: 'blur(30px) saturate(210%)',
+        border: '1px solid rgba(255, 255, 255, 0.45)',
         boxShadow:
-          '0 12px 36px 0 rgba(0, 0, 0, 0.1), 0 2px 8px 0 rgba(0, 0, 0, 0.04), inset 0 1px 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 2px 0 rgba(0, 0, 0, 0.04)',
+          '0 12px 36px 0 rgba(0, 0, 0, 0.08), inset 0 1px 1px 0 rgba(255, 255, 255, 0.65), inset 0 -1px 1px 0 rgba(0, 0, 0, 0.02)',
       }}
       className={cn(
         'fixed bottom-5 left-1/2 -translate-x-1/2 z-40',
@@ -112,11 +112,11 @@ export const LiquidGlassNav: React.FC = () => {
           style={{
             width: `${100 / tabs.length}%`,
             left: `${(displayedIndex * 100) / tabs.length}%`,
-            backgroundColor: 'rgba(0, 0, 0, 0.07)',
-            border: '1px solid rgba(255, 255, 255, 0.55)',
-            boxShadow: '0 1px 3px rgba(0, 0, 0, 0.05), inset 0 1px 1px rgba(255, 255, 255, 0.8)',
-            WebkitBackdropFilter: 'blur(8px)',
-            backdropFilter: 'blur(8px)',
+            backgroundColor: 'rgba(255, 255, 255, 0.28)',
+            border: '1px solid rgba(255, 255, 255, 0.6)',
+            boxShadow: '0 1px 4px rgba(0, 0, 0, 0.05), inset 0 1px 1px rgba(255, 255, 255, 0.8)',
+            WebkitBackdropFilter: 'blur(12px)',
+            backdropFilter: 'blur(12px)',
           }}
         />
 
@@ -143,13 +143,13 @@ export const LiquidGlassNav: React.FC = () => {
                   'h-5 w-5 transition-colors duration-200',
                   isHoveredOrActive
                     ? 'text-stone-900 stroke-[2.3]'
-                    : 'text-stone-500 stroke-[1.8]'
+                    : 'text-stone-600 stroke-[1.8]'
                 )}
               />
               <span
                 className={cn(
                   'mt-0.5 text-[11px] font-medium transition-colors duration-200',
-                  isHoveredOrActive ? 'font-semibold text-stone-900' : 'text-stone-500'
+                  isHoveredOrActive ? 'font-bold text-stone-900' : 'text-stone-600'
                 )}
               >
                 {tab.label}

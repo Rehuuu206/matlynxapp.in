@@ -149,8 +149,8 @@ const Marketplace: React.FC = () => {
 
   return (
     <div className="relative flex h-full w-full flex-col overflow-hidden">
-      {/* 1. FIXED TOP CONTROLS: Never scrolls when user browses listings */}
-      <div className="shrink-0 bg-[#faf8f5] px-4 pt-3 pb-2.5 sm:px-6 lg:px-8 space-y-2 z-20">
+      {/* 1. FIXED TOP CONTROLS: Completely stationary above the scroll area */}
+      <div className="shrink-0 bg-[#faf8f5] px-4 pt-3 pb-2 sm:px-6 lg:px-8 space-y-2 z-30">
         {/* Search Input Bar (Toggled or inline when active) */}
         {isSearchOpen && (
           <div className="relative animate-in fade-in slide-in-from-top-2 duration-200">
@@ -261,48 +261,60 @@ const Marketplace: React.FC = () => {
         )}
       </div>
 
-      {/* 2. ONLY LISTINGS SCROLL AREA: The cards scroll smoothly while top stays locked */}
-      <div className="relative flex-1 overflow-y-auto overscroll-contain px-4 sm:px-6 lg:px-8 pt-1.5 pb-36 scrollbar-none [scrollbar-width:none] [-ms-overflow-style:none]">
-        {/* Subtle top blur gradient right under the pills */}
+      {/* 2. LISTINGS CONTAINER WITH SMOOTH TOP & BOTTOM FADE-BLUR OVERLAYS */}
+      <div className="relative flex-1 overflow-hidden">
+        {/* TOP FADE-BLUR OVERLAY: Positioned outside the scroll container so it never glitches */}
         <div
           aria-hidden="true"
-          className="pointer-events-none sticky top-0 -mt-1.5 mb-1 z-10 h-3 w-full bg-gradient-to-b from-[#faf8f5] to-transparent"
+          className="pointer-events-none absolute inset-x-0 top-0 z-20 h-16"
+          style={{
+            WebkitBackdropFilter: 'blur(10px)',
+            backdropFilter: 'blur(10px)',
+            WebkitMaskImage: 'linear-gradient(to bottom, rgba(0,0,0,1) 35%, rgba(0,0,0,0) 100%)',
+            maskImage: 'linear-gradient(to bottom, rgba(0,0,0,1) 35%, rgba(0,0,0,0) 100%)',
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 z-20 h-16 bg-gradient-to-b from-[#faf8f5] via-[#faf8f5]/85 to-transparent"
         />
 
-        {/* 2-Column Responsive Card Grid */}
-        {isLoading ? (
-          <MaterialGridSkeleton />
-        ) : filtered.length > 0 ? (
-          <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
-            {filtered.map(({ material }) => (
-              <MaterialCard key={material.id} material={material} />
-            ))}
-          </div>
-        ) : (
-          <EmptyState
-            title="No materials found"
-            description="Try adjusting your category pill or search term to discover available construction supplies."
-            actionLabel="Reset Filters"
-            onAction={clearAllFilters}
-          />
-        )}
-      </div>
+        {/* SCROLLING LISTINGS: ONLY the cards scroll smoothly */}
+        <div className="h-full overflow-y-auto overscroll-contain px-4 sm:px-6 lg:px-8 pt-3 pb-36 scrollbar-none [scrollbar-width:none] [-ms-overflow-style:none]">
+          {isLoading ? (
+            <MaterialGridSkeleton />
+          ) : filtered.length > 0 ? (
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
+              {filtered.map(({ material }) => (
+                <MaterialCard key={material.id} material={material} />
+              ))}
+            </div>
+          ) : (
+            <EmptyState
+              title="No materials found"
+              description="Try adjusting your category pill or search term to discover available construction supplies."
+              actionLabel="Reset Filters"
+              onAction={clearAllFilters}
+            />
+          )}
+        </div>
 
-      {/* 3. FADE-BLUR SCROLL EFFECT: Cards blur and fade seamlessly before reaching the liquid glass bar */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-32"
-        style={{
-          WebkitBackdropFilter: 'blur(10px)',
-          backdropFilter: 'blur(10px)',
-          WebkitMaskImage: 'linear-gradient(to top, rgba(0,0,0,1) 40%, rgba(0,0,0,0) 100%)',
-          maskImage: 'linear-gradient(to top, rgba(0,0,0,1) 40%, rgba(0,0,0,0) 100%)',
-        }}
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-32 bg-gradient-to-t from-[#faf8f5] via-[#faf8f5]/80 to-transparent"
-      />
+        {/* BOTTOM FADE-BLUR OVERLAY: Positioned outside the scroll container */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-32"
+          style={{
+            WebkitBackdropFilter: 'blur(10px)',
+            backdropFilter: 'blur(10px)',
+            WebkitMaskImage: 'linear-gradient(to top, rgba(0,0,0,1) 40%, rgba(0,0,0,0) 100%)',
+            maskImage: 'linear-gradient(to top, rgba(0,0,0,1) 40%, rgba(0,0,0,0) 100%)',
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-32 bg-gradient-to-t from-[#faf8f5] via-[#faf8f5]/85 to-transparent"
+        />
+      </div>
 
       {/* Filter & Sort Dialog */}
       <Dialog open={isFilterModalOpen} onOpenChange={setIsFilterModalOpen}>
