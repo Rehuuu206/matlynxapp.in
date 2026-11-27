@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Menu,
@@ -142,7 +142,7 @@ export const MenuDrawer: React.FC = () => {
               <span>Log out</span>
             </button>
             <p className="mt-3 text-center text-[11px] text-stone-400">
-              MATLYNX Web App • v0.1.0
+              MATLYNX Web App â€¢ v0.1.0
             </p>
           </div>
         </SheetContent>
@@ -279,7 +279,7 @@ export const MenuDrawer: React.FC = () => {
                 href="https://wa.me/919876543210?text=Hello%20MATLYNX%20Support"
                 target="_blank"
                 rel="noreferrer"
-                className="text-xs font-semibold text-blue-600 flex items-center gap-1"
+                className="text-xs font-semibold text-stone-900 flex items-center gap-1"
               >
                 Chat <ExternalLink className="h-3 w-3" />
               </a>

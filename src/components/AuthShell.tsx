@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { Link } from 'react-router-dom';
 import Brand from '@/components/Brand';
 
@@ -16,7 +16,7 @@ const AuthShell: React.FC<AuthShellProps> = ({ title, subtitle, eyebrow, childre
   <div className="flex min-h-screen flex-col items-center justify-center bg-slate-50 px-4 py-10">
     <Link
       to="/"
-      className="mb-6 flex flex-col items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+      className="mb-6 flex flex-col items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900 focus-visible:ring-offset-2"
     >
       <Brand markClassName="h-9 w-9" wordmarkClassName="text-xl" />
       <span className="mt-2 text-sm text-slate-600">Construction Materials Marketplace</span>

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+﻿import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -17,8 +17,8 @@ import {
 import { useAuth } from '@/contexts/AuthContext';
 import { useProfile } from '@/contexts/ProfileContext';
 import type { Inquiry, Material } from '@/types';
-import { getMaterialsByDealer } from '@/lib/storage';
-import { getInquiriesByDealer } from '@/lib/inquiryStorage';
+import { fetchMaterialsFromDb } from '@/lib/materialDb';
+import { fetchInquiriesFor } from '@/lib/inquiriesDb';
 import { getMaterialCategory, getMaterialImages } from '@/lib/material';
 import { formatINR, formatNumber, formatUnit } from '@/lib/format';
 import { useInitialLoading } from '@/hooks/useInitialLoading';
@@ -32,10 +32,21 @@ const DealerDashboard: React.FC = () => {
   const [inquiries, setInquiries] = useState<Inquiry[]>([]);
 
   useEffect(() => {
-    if (user) {
-      setMaterials(getMaterialsByDealer(user.email));
-      setInquiries(getInquiriesByDealer(user.email));
-    }
+    if (!user) return;
+
+    let active = true;
+    const email = user.email.toLowerCase();
+    void Promise.all([fetchMaterialsFromDb(), fetchInquiriesFor(user.email)]).then(
+      ([materialsList, inquiriesList]) => {
+        if (!active) return;
+        setMaterials(materialsList.filter((m) => m.dealerEmail.toLowerCase() === email));
+        setInquiries(inquiriesList.filter((i) => i.dealerEmail.toLowerCase() === email));
+      },
+    );
+
+    return () => {
+      active = false;
+    };
   }, [user]);
 
   if (!user) return null;
@@ -46,7 +57,10 @@ const DealerDashboard: React.FC = () => {
   const total = materials.length;
   const activeCount = materials.filter((m) => m.isActive).length;
   const pausedCount = total - activeCount;
-  const inquiryCount = inquiries.length;
+  const openInquiries = inquiries.filter((inquiry) => (inquiry.status ?? 'open') === 'open');
+  const confirmedOrders = inquiries.filter((inquiry) => inquiry.status === 'confirmed');
+  const inquiryCount = openInquiries.length;
+  const orderCount = confirmedOrders.length;
 
   const kpis = [
     {
@@ -73,14 +87,21 @@ const DealerDashboard: React.FC = () => {
     {
       label: 'Inquiries Received',
       value: inquiryCount,
-      subtext: 'Leads from contractors',
-      tone: 'text-blue-700',
-      to: '#inquiries',
+      subtext: 'Awaiting your reply',
+      tone: 'text-stone-900',
+      to: '/inquiries',
+    },
+    {
+      label: 'Confirmed Orders',
+      value: orderCount,
+      subtext: 'Accepted inquiries',
+      tone: 'text-green-700',
+      to: '/orders',
     },
   ];
 
   const recentMaterials = materials.slice(0, 3);
-  const recentInquiries = inquiries.slice(0, 5);
+  const recentInquiries = openInquiries.slice(0, 5);
 
   return (
     <div className="space-y-8">
@@ -88,7 +109,7 @@ const DealerDashboard: React.FC = () => {
       <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-4">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700 border border-blue-100">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-stone-100 text-stone-900 border border-stone-200">
               <Store className="h-7 w-7" aria-hidden="true" />
             </div>
             <div>
@@ -96,7 +117,7 @@ const DealerDashboard: React.FC = () => {
                 <h1 className="text-xl font-bold tracking-tight text-slate-900 md:text-2xl">
                   {shopName}
                 </h1>
-                <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-700 border border-blue-100">
+                <span className="inline-flex items-center gap-1 rounded-full bg-stone-100 px-2.5 py-0.5 text-xs font-semibold text-stone-900 border border-stone-200">
                   <UserCheck className="h-3.5 w-3.5" />
                   Verified Dealer
                 </span>
@@ -111,14 +132,14 @@ const DealerDashboard: React.FC = () => {
           <div className="flex flex-wrap items-center gap-2.5 pt-2 sm:pt-0">
             <Link
               to="/dealer/materials/new"
-              className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg bg-blue-700 px-4 text-xs sm:text-sm font-semibold text-white shadow-sm hover:bg-blue-800 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+              className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg bg-stone-900 px-4 text-xs sm:text-sm font-semibold text-white shadow-sm hover:bg-stone-800 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900"
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
               Add Material
             </Link>
             <Link
               to="/dealer/profile"
-              className="inline-flex h-10 items-center justify-center rounded-lg border border-slate-300 bg-white px-3.5 text-xs sm:text-sm font-medium text-slate-700 hover:bg-slate-50 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+              className="inline-flex h-10 items-center justify-center rounded-lg border border-slate-300 bg-white px-3.5 text-xs sm:text-sm font-medium text-slate-700 hover:bg-slate-50 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900"
             >
               Shop Profile
             </Link>
@@ -127,12 +148,12 @@ const DealerDashboard: React.FC = () => {
       </div>
 
       {/* KPI Cards Grid */}
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
         {kpis.map((kpi) => (
           <Link
             key={kpi.label}
             to={kpi.to}
-            className="group block rounded-xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm transition hover:border-blue-300 hover:shadow"
+            className="group block rounded-xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm transition hover:border-stone-400 hover:shadow"
           >
             <p className="text-xs font-medium text-slate-500">{kpi.label}</p>
             <p className={`mt-1.5 text-2xl font-bold tabular-nums sm:text-3xl ${kpi.tone}`}>
@@ -140,7 +161,7 @@ const DealerDashboard: React.FC = () => {
             </p>
             <div className="mt-2 flex items-center justify-between text-[11px] text-slate-500">
               <span>{kpi.subtext}</span>
-              <ArrowRight className="h-3.5 w-3.5 opacity-0 transition group-hover:opacity-100 text-blue-600" />
+              <ArrowRight className="h-3.5 w-3.5 opacity-0 transition group-hover:opacity-100 text-stone-900" />
             </div>
           </Link>
         ))}
@@ -153,22 +174,30 @@ const DealerDashboard: React.FC = () => {
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
-                <Receipt className="h-5 w-5 text-blue-600" />
+                <Receipt className="h-5 w-5 text-stone-900" />
                 Contractor Inquiries & Leads
               </h2>
               <p className="text-xs text-slate-500">
                 Direct material inquiries generated by contractors for your shop.
               </p>
             </div>
-            <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-700">
-              {inquiryCount} {inquiryCount === 1 ? 'Lead' : 'Leads'}
-            </span>
+            <div className="flex items-center gap-2">
+              <span className="rounded-full bg-stone-100 px-2.5 py-0.5 text-xs font-semibold text-stone-900">
+                {inquiryCount} {inquiryCount === 1 ? 'Lead' : 'Leads'}
+              </span>
+              <Link
+                to="/inquiries"
+                className="text-xs font-semibold text-stone-900 hover:underline"
+              >
+                View all
+              </Link>
+            </div>
           </div>
 
           <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
             {recentInquiries.length === 0 ? (
               <div className="p-8 text-center">
-                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-blue-50 text-blue-600">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-stone-100 text-stone-900">
                   <MessageCircle className="h-6 w-6" />
                 </div>
                 <h3 className="mt-3 text-sm font-semibold text-slate-900">No contractor inquiries yet</h3>
@@ -178,7 +207,7 @@ const DealerDashboard: React.FC = () => {
                 <div className="mt-4">
                   <Link
                     to="/dealer/materials/new"
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 hover:underline"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-stone-900 hover:underline"
                   >
                     + Add more materials to attract buyers
                   </Link>
@@ -210,7 +239,7 @@ const DealerDashboard: React.FC = () => {
                             <strong className="text-slate-800">{inquiry.item.name}</strong> &bull;{' '}
                             {inquiry.item.quantity} {formatUnit(inquiry.item.unit)}
                           </p>
-                          <p className="mt-1 text-xs font-semibold tabular-nums text-blue-700">
+                          <p className="mt-1 text-xs font-semibold tabular-nums text-stone-900">
                             Est. {formatINR(inquiry.estimatedTotal)}
                           </p>
                         </div>
@@ -245,12 +274,12 @@ const DealerDashboard: React.FC = () => {
         <div className="lg:col-span-5 space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
-              <Package className="h-5 w-5 text-blue-600" />
+              <Package className="h-5 w-5 text-stone-900" />
               Inventory Snapshot
             </h2>
             <Link
               to="/dealer/materials"
-              className="text-xs font-semibold text-blue-700 hover:underline flex items-center gap-1"
+              className="text-xs font-semibold text-stone-900 hover:underline flex items-center gap-1"
             >
               My Materials &rarr;
             </Link>
@@ -263,7 +292,7 @@ const DealerDashboard: React.FC = () => {
                 <p className="mt-2 text-xs font-medium text-slate-600">No materials listed yet.</p>
                 <Link
                   to="/dealer/materials/new"
-                  className="mt-3 inline-flex h-8 items-center justify-center rounded-lg bg-blue-700 px-3 text-xs font-semibold text-white hover:bg-blue-800"
+                  className="mt-3 inline-flex h-8 items-center justify-center rounded-lg bg-stone-900 px-3 text-xs font-semibold text-white hover:bg-stone-800"
                 >
                   + Add First Material
                 </Link>
@@ -314,23 +343,23 @@ const DealerDashboard: React.FC = () => {
           </div>
 
           {/* Quick Actions Card */}
-          <div className="rounded-xl border border-blue-100 bg-blue-50/50 p-4 space-y-2">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-blue-900">
+          <div className="rounded-xl border border-stone-200 bg-stone-100/50 p-4 space-y-2">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-stone-900">
               Quick Actions
             </h3>
             <div className="grid grid-cols-2 gap-2 text-xs">
               <Link
                 to="/dealer/materials/new"
-                className="flex items-center gap-2 rounded-lg bg-white p-2.5 font-medium text-slate-700 shadow-xs border border-slate-200/60 hover:text-blue-700 transition"
+                className="flex items-center gap-2 rounded-lg bg-white p-2.5 font-medium text-slate-700 shadow-xs border border-slate-200/60 hover:text-stone-900 transition"
               >
-                <Plus className="h-4 w-4 text-blue-600" />
+                <Plus className="h-4 w-4 text-stone-900" />
                 Add Material
               </Link>
               <Link
                 to="/dealer/profile"
-                className="flex items-center gap-2 rounded-lg bg-white p-2.5 font-medium text-slate-700 shadow-xs border border-slate-200/60 hover:text-blue-700 transition"
+                className="flex items-center gap-2 rounded-lg bg-white p-2.5 font-medium text-slate-700 shadow-xs border border-slate-200/60 hover:text-stone-900 transition"
               >
-                <Store className="h-4 w-4 text-blue-600" />
+                <Store className="h-4 w-4 text-stone-900" />
                 Edit Profile
               </Link>
             </div>

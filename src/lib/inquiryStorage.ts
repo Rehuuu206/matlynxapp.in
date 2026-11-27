@@ -54,6 +54,7 @@ export const createInquiry = (inquiry: Omit<Inquiry, 'id' | 'receiptId'>): Inqui
     ...inquiry,
     id: generateId(),
     receiptId: buildReceiptId(inquiries.map((item) => item.receiptId)),
+    status: inquiry.status ?? 'open',
   };
 
   inquiries.unshift(saved);

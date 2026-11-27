@@ -14,7 +14,7 @@ export const BrandMark = ({
     src="/logo-mark.png"
     alt="MATLYNX"
     className={cn(
-      'h-8 w-auto shrink-0 object-contain mix-blend-multiply',
+      'h-8 w-auto shrink-0 object-contain',
       className
     )}
     onError={(e) => {

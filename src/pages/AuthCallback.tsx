@@ -1,9 +1,11 @@
-import React, { useEffect, useRef, useState } from 'react';
+﻿import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Brand from '@/components/Brand';
 import { useAuth } from '@/contexts/AuthContext';
 import { readGoogleSession, saveGoogleIdentity } from '@/lib/googleAuth';
-import { findUserByEmail } from '@/lib/storage';
+import { findUserByEmail, registerUser } from '@/lib/storage';
+import { fetchRemoteAccount } from '@/lib/profilesDb';
+import { saveProfile } from '@/lib/profileStorage';
 
 /**
  * Landing point for the Google redirect. Existing accounts are signed straight in;
@@ -19,7 +21,7 @@ const AuthCallback: React.FC = () => {
     if (started.current) return;
     started.current = true;
 
-    void readGoogleSession().then(({ identity, error: sessionError }) => {
+    void readGoogleSession().then(async ({ identity, error: sessionError }) => {
       if (!identity) {
         setError(sessionError ?? 'Google did not return a session.');
         return;
@@ -28,18 +30,33 @@ const AuthCallback: React.FC = () => {
       saveGoogleIdentity(identity);
       const existing = findUserByEmail(identity.email);
 
-      if (!existing) {
-        navigate('/register?complete=1', { replace: true });
+      if (existing) {
+        const result = loginWithGoogle(identity.email);
+        if (!result.success) {
+          setError(result.error ?? 'Could not sign in with this Google account.');
+          return;
+        }
+        navigate(existing.role === 'dealer' ? '/dealer' : '/marketplace', { replace: true });
         return;
       }
 
-      const result = loginWithGoogle(identity.email);
-      if (!result.success) {
-        setError(result.error ?? 'Could not sign in with this Google account.');
+      // A new device knows nothing about this account. Pull it from the cloud,
+      // so signing in with Google works anywhere without signing up again.
+      const remote = await fetchRemoteAccount(identity.email);
+      if (remote) {
+        registerUser({ ...remote.user, authProvider: 'google' });
+        if (remote.profile) saveProfile(remote.profile);
+
+        const result = loginWithGoogle(remote.user.email);
+        if (!result.success) {
+          setError(result.error ?? 'Could not sign in with this Google account.');
+          return;
+        }
+        navigate(remote.user.role === 'dealer' ? '/dealer' : '/marketplace', { replace: true });
         return;
       }
 
-      navigate(existing.role === 'dealer' ? '/dealer' : '/marketplace', { replace: true });
+      navigate('/register?complete=1', { replace: true });
     });
   }, [loginWithGoogle, navigate]);
 
@@ -47,7 +64,7 @@ const AuthCallback: React.FC = () => {
     <div className="flex min-h-screen flex-col items-center justify-center bg-slate-50 px-4 py-10">
       <Link
         to="/"
-        className="mb-6 flex flex-col items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+        className="mb-6 flex flex-col items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900 focus-visible:ring-offset-2"
       >
         <Brand markClassName="h-9 w-9" wordmarkClassName="text-xl" />
         <span className="mt-2 text-sm text-slate-600">Construction Materials Marketplace</span>
@@ -65,7 +82,7 @@ const AuthCallback: React.FC = () => {
             </p>
             <Link
               to="/login"
-              className="mt-5 inline-flex h-11 w-full items-center justify-center rounded-lg bg-blue-700 text-sm font-semibold text-white hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+              className="mt-5 inline-flex h-11 w-full items-center justify-center rounded-lg bg-stone-900 text-sm font-semibold text-white hover:bg-stone-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900 focus-visible:ring-offset-2"
             >
               Back to login
             </Link>
@@ -73,11 +90,11 @@ const AuthCallback: React.FC = () => {
         ) : (
           <>
             <div
-              className="mx-auto h-6 w-6 animate-spin rounded-full border-2 border-slate-200 border-t-blue-700"
+              className="mx-auto h-6 w-6 animate-spin rounded-full border-2 border-slate-200 border-t-stone-900"
               aria-hidden="true"
             />
             <p role="status" className="mt-4 text-sm text-slate-600">
-              Completing sign-in…
+              Completing sign-inâ€¦
             </p>
           </>
         )}

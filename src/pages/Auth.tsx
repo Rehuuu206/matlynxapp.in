@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff } from 'lucide-react';
 import AuthLayout, {
@@ -12,6 +12,7 @@ import AuthLayout, {
 } from '@/components/AuthLayout';
 import { useAuth } from '@/contexts/AuthContext';
 import { startGoogleSignIn } from '@/lib/googleAuth';
+import { syncProfileToCloud } from '@/lib/profilesDb';
 
 /** Google's four-colour mark, fixed so it never inherits text colour. */
 const GoogleMark: React.FC = () => (
@@ -79,7 +80,9 @@ const Auth: React.FC = () => {
     const result = login(loginEmail.trim().toLowerCase(), loginPassword);
     if (!result.success) {
       setFormError(result.error || 'Could not sign in. Check your details and try again.');
+      return;
     }
+    if (result.user) void syncProfileToCloud(result.user);
   };
 
   return (
@@ -107,7 +110,7 @@ const Auth: React.FC = () => {
         className={`mt-8 ${authGoogleButton}`}
       >
         <GoogleMark />
-        {googleBusy ? 'Opening Google…' : 'Continue with Google'}
+        {googleBusy ? 'Opening Googleâ€¦' : 'Continue with Google'}
       </button>
 
       {googleError && (
@@ -164,7 +167,7 @@ const Auth: React.FC = () => {
           <div className="mt-2 text-right">
             <Link
               to="/forgot-password"
-              className="text-sm font-medium text-[#374151] hover:text-[#1d4ed8] hover:underline"
+              className="text-sm font-medium text-[#374151] hover:text-[#111c2e] hover:underline"
             >
               Forgot password?
             </Link>
@@ -178,7 +181,7 @@ const Auth: React.FC = () => {
 
       <p className="mt-6 text-center text-[15px] text-[#374151]">
         New to MATLYNX?{' '}
-        <Link to="/register" className="font-semibold text-[#1d4ed8] hover:underline">
+        <Link to="/register" className="font-semibold text-[#111c2e] hover:underline">
           Register
         </Link>
       </p>

@@ -1,13 +1,13 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Edit3, Package, Plus, Search, Trash2 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import type { Material } from '@/types';
 import {
-  deleteMaterial,
-  getMaterialsByDealer,
-  toggleMaterialActive,
-} from '@/lib/storage';
+  deleteMaterialFromDb,
+  fetchMaterialsFromDb,
+  updateMaterialInDb,
+} from '@/lib/materialDb';
 import { getMaterialCategory, getMaterialImages } from '@/lib/material';
 import { formatINR, formatNumber, formatUnit } from '@/lib/format';
 import { notifyError, notifySuccess } from '@/lib/toast';
@@ -31,13 +31,17 @@ const DealerMaterials: React.FC = () => {
   const [status, setStatus] = useState<StatusFilter>('all');
   const [query, setQuery] = useState('');
   const [pendingDelete, setPendingDelete] = useState<Material | null>(null);
+  const [loading, setLoading] = useState(true);
 
-  const loadMaterials = () => {
-    if (user) setMaterials(getMaterialsByDealer(user.email));
+  const loadMaterials = async () => {
+    if (!user) return;
+    const all = await fetchMaterialsFromDb();
+    setMaterials(all.filter((m) => m.dealerEmail.toLowerCase() === user.email.toLowerCase()));
+    setLoading(false);
   };
 
   useEffect(() => {
-    loadMaterials();
+    void loadMaterials();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
 
@@ -65,18 +69,26 @@ const DealerMaterials: React.FC = () => {
     return matchesStatus && matchesTerm;
   });
 
-  const handleToggle = (material: Material) => {
-    toggleMaterialActive(material.id);
-    loadMaterials();
+  const handleToggle = async (material: Material) => {
+    const result = await updateMaterialInDb(material.id, { isActive: !material.isActive });
+    await loadMaterials();
+    if (!result.ok) {
+      notifyError('Status changed on this device only. Cloud sync failed.');
+      return;
+    }
     notifySuccess(material.isActive ? 'Listing paused' : 'Listing activated');
   };
 
-  const handleDelete = () => {
+  const handleDelete = async () => {
     if (!pendingDelete) return;
     try {
-      deleteMaterial(pendingDelete.id);
-      loadMaterials();
-      notifySuccess('Listing deleted');
+      const result = await deleteMaterialFromDb(pendingDelete.id);
+      await loadMaterials();
+      if (!result.ok) {
+        notifyError('Deleted on this device only. Cloud sync failed.');
+      } else {
+        notifySuccess('Listing deleted');
+      }
     } catch {
       notifyError('Could not delete that listing');
     } finally {
@@ -103,7 +115,7 @@ const DealerMaterials: React.FC = () => {
         </div>
         <Link
           to="/dealer/materials/new"
-          className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-blue-700 px-4 text-sm font-semibold text-white shadow-sm hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+          className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-stone-900 px-4 text-sm font-semibold text-white shadow-sm hover:bg-stone-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900 focus-visible:ring-offset-2"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
           Add New Material
@@ -119,16 +131,16 @@ const DealerMaterials: React.FC = () => {
               type="button"
               onClick={() => setStatus(tab.value)}
               aria-pressed={status === tab.value}
-              className={`flex h-9 items-center gap-1.5 rounded-md px-3 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+              className={`flex h-9 items-center gap-1.5 rounded-md px-3 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900 ${
                 status === tab.value
-                  ? 'bg-blue-50 text-blue-700'
+                  ? 'bg-stone-100 text-stone-900'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               <span>{tab.label}</span>
               <span
                 className={`rounded-full px-1.5 py-0.2 text-[10px] tabular-nums ${
-                  status === tab.value ? 'bg-blue-200/70 text-blue-800' : 'bg-slate-100 text-slate-600'
+                  status === tab.value ? 'bg-stone-300/70 text-stone-800' : 'bg-slate-100 text-slate-600'
                 }`}
               >
                 {tab.count}
@@ -148,13 +160,13 @@ const DealerMaterials: React.FC = () => {
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search by name, brand, or category..."
             aria-label="Search materials"
-            className="h-11 w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+            className="h-11 w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-stone-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-stone-900 focus-visible:ring-offset-2"
           />
         </div>
       </div>
 
       {/* Content */}
-      {isLoading ? (
+      {isLoading || loading ? (
         <TableRowsSkeleton rows={4} />
       ) : materials.length === 0 ? (
         <EmptyState
@@ -251,7 +263,7 @@ const DealerMaterials: React.FC = () => {
                           title="Click to toggle status"
                           className={`${statusBadge(
                             material.isActive,
-                          )} cursor-pointer transition hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600`}
+                          )} cursor-pointer transition hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900`}
                         >
                           {material.isActive ? 'Active' : 'Paused'}
                         </button>
@@ -261,7 +273,7 @@ const DealerMaterials: React.FC = () => {
                           <Link
                             to={`/dealer/materials/${material.id}/edit`}
                             title="Edit Listing"
-                            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-300 text-slate-700 transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-300 text-slate-700 transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900"
                           >
                             <Edit3 className="h-4 w-4" aria-hidden="true" />
                           </Link>
@@ -269,7 +281,7 @@ const DealerMaterials: React.FC = () => {
                             type="button"
                             onClick={() => setPendingDelete(material)}
                             title="Delete Listing"
-                            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-red-200 text-red-600 transition hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-red-200 text-red-600 transition hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900"
                           >
                             <Trash2 className="h-4 w-4" aria-hidden="true" />
                           </button>
@@ -303,7 +315,7 @@ const DealerMaterials: React.FC = () => {
                       <p className="line-clamp-2 text-sm font-semibold text-slate-900">
                         {material.name}
                       </p>
-                      <p className="mt-1 text-sm font-bold tabular-nums text-blue-700">
+                      <p className="mt-1 text-sm font-bold tabular-nums text-stone-900">
                         {formatINR(material.price)}
                         <span className="ml-1 text-xs font-normal text-slate-500">
                           / {formatUnit(material.unit)}
@@ -359,7 +371,7 @@ const DealerMaterials: React.FC = () => {
         title="Delete this listing?"
         description={
           pendingDelete
-            ? `“${pendingDelete.name}” will be removed from your shop catalog and contractor searches. This action cannot be undone.`
+            ? `â€œ${pendingDelete.name}â€ will be removed from your shop catalog and contractor searches. This action cannot be undone.`
             : ''
         }
         confirmLabel="Delete Listing"

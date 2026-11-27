@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import Brand from '@/components/Brand';
@@ -8,18 +8,18 @@ import Brand from '@/components/Brand';
 export const authLabel = 'mb-1.5 block text-sm font-medium text-[#1f2937]';
 
 export const authField =
-  'h-12 w-full rounded-xl border border-[#d9d2c4] bg-[#fbf9f5] px-4 text-[15px] text-[#111827] placeholder:text-[#9ca3af] transition-colors focus:border-[#1d4ed8] focus:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1d4ed8]/20';
+  'h-12 w-full rounded-xl border border-[#d9d2c4] bg-[#fbf9f5] px-4 text-[15px] text-[#111827] placeholder:text-[#9ca3af] transition-colors focus:border-[#111c2e] focus:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111c2e]/20';
 
 export const authPrimaryButton =
   'h-12 w-full rounded-xl bg-[#111c2e] px-4 text-[15px] font-semibold text-white shadow-sm hover:bg-[#0b1420] active:scale-[0.99] transition-all disabled:cursor-wait disabled:bg-[#4b5563] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111c2e] focus-visible:ring-offset-2';
 
 export const authGoogleButton =
-  'flex h-12 w-full items-center justify-center gap-2.5 rounded-xl border border-[#d9d2c4] bg-white px-4 text-[15px] font-medium text-[#111827] shadow-sm hover:bg-[#faf7f1] active:scale-[0.99] transition-all disabled:pointer-events-none disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1d4ed8] focus-visible:ring-offset-2';
+  'flex h-12 w-full items-center justify-center gap-2.5 rounded-xl border border-[#d9d2c4] bg-white px-4 text-[15px] font-medium text-[#111827] shadow-sm hover:bg-[#faf7f1] active:scale-[0.99] transition-all disabled:pointer-events-none disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111c2e] focus-visible:ring-offset-2';
 
 export const authErrorText = 'mt-1.5 text-xs font-medium text-[#b91c1c]';
 
 export const authIconButton =
-  'absolute right-3 top-1/2 -translate-y-1/2 rounded-md text-[#6b7280] hover:text-[#374151] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1d4ed8]';
+  'absolute right-3 top-1/2 -translate-y-1/2 rounded-md text-[#6b7280] hover:text-[#374151] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111c2e]';
 
 /* ---------- Small building blocks ---------- */
 
