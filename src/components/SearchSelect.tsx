@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useRef, useState } from 'react';
+﻿import React, { useEffect, useId, useRef, useState } from 'react';
 import { Check, ChevronDown, X } from 'lucide-react';
 
 export interface SearchSelectOption {
@@ -32,7 +32,7 @@ const toOption = (option: OptionInput): SearchSelectOption =>
 const MAX_ROWS = 60;
 
 const fieldBase =
-  'h-11 w-full rounded-lg border bg-white pr-10 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500';
+  'h-11 w-full rounded-lg border bg-white pr-10 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-stone-900 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500';
 
 /** Prefix matches first, then substring matches, then typed aliases, then a state prefix. */
 const rankOption = (option: SearchSelectOption, query: string): number | null => {
@@ -51,7 +51,7 @@ const rankOption = (option: SearchSelectOption, query: string): number | null =>
 /**
  * Text field that only accepts a value from its list.
  *
- * Typing filters the list (`bang` → Bengaluru), the committed value is always the
+ * Typing filters the list (`bang` â†’ Bengaluru), the committed value is always the
  * canonical spelling from `options`, and text that does not match an option is
  * discarded on blur so stored data never collects free-form or mixed-case places.
  */
@@ -60,7 +60,7 @@ const SearchSelect: React.FC<SearchSelectProps> = ({
   value,
   onChange,
   options,
-  placeholder = 'Start typing…',
+  placeholder = 'Start typingâ€¦',
   emptyText = 'No match in the list.',
   disabled = false,
   invalid = false,
@@ -263,7 +263,7 @@ const SearchSelect: React.FC<SearchSelectProps> = ({
               setOpen(false);
               inputRef.current?.focus();
             }}
-            className="pointer-events-auto flex h-7 w-7 items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+            className="pointer-events-auto flex h-7 w-7 items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900"
           >
             <X className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
@@ -283,7 +283,7 @@ const SearchSelect: React.FC<SearchSelectProps> = ({
               {emptyText}
               {query.trim() && (
                 <span className="mt-0.5 block text-xs text-slate-400">
-                  Nothing matches “{query.trim()}”. Check the spelling or pick from the list.
+                  Nothing matches â€œ{query.trim()}â€. Check the spelling or pick from the list.
                 </span>
               )}
             </li>
@@ -301,12 +301,12 @@ const SearchSelect: React.FC<SearchSelectProps> = ({
                   onMouseDown={(event) => event.preventDefault()}
                   onClick={() => commit(option)}
                   className={`flex cursor-pointer items-center justify-between gap-3 px-3 py-2 text-sm ${
-                    isActive ? 'bg-blue-50 text-blue-900' : 'text-slate-800'
+                    isActive ? 'bg-stone-100 text-stone-900' : 'text-slate-800'
                   }`}
                 >
                   <span className="flex min-w-0 items-center gap-1.5">
                     {isSelected ? (
-                      <Check className="h-3.5 w-3.5 shrink-0 text-blue-700" aria-hidden="true" />
+                      <Check className="h-3.5 w-3.5 shrink-0 text-stone-900" aria-hidden="true" />
                     ) : (
                       <span className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     )}

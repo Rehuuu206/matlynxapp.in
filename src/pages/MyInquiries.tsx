@@ -1,21 +1,38 @@
-import React, { useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import EmptyState from '@/components/EmptyState';
+import InquiryCard from '@/components/InquiryCard';
 import { ListSkeleton } from '@/components/Skeletons';
-import { useInitialLoading } from '@/hooks/useInitialLoading';
-import { getInquiriesByContractor, getInquiriesByDealer } from '@/lib/inquiryStorage';
-import { formatDateTimeIN, formatINR, formatNumber, formatUnit } from '@/lib/format';
+import { fetchInquiriesFor } from '@/lib/inquiriesDb';
+import type { Inquiry } from '@/types';
 
+/**
+ * Open quote requests. Once a dealer confirms a receipt it leaves this list and
+ * appears under Orders instead, so the two tabs never show the same thing.
+ */
 const MyInquiries: React.FC = () => {
   const { user } = useAuth();
-  const isLoading = useInitialLoading();
+  const [inquiries, setInquiries] = useState<Inquiry[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
-  const inquiries = useMemo(() => {
-    if (!user) return [];
-    return user.role === 'dealer'
-      ? getInquiriesByDealer(user.email)
-      : getInquiriesByContractor(user.email);
+  useEffect(() => {
+    if (!user) {
+      setInquiries([]);
+      setIsLoading(false);
+      return;
+    }
+
+    let active = true;
+    setIsLoading(true);
+    void fetchInquiriesFor(user.email).then((rows) => {
+      if (!active) return;
+      setInquiries(rows.filter((inquiry) => (inquiry.status ?? 'open') === 'open'));
+      setIsLoading(false);
+    });
+
+    return () => {
+      active = false;
+    };
   }, [user]);
 
   if (!user) return null;
@@ -25,13 +42,13 @@ const MyInquiries: React.FC = () => {
   return (
     <div>
       <div className="mb-4">
-        <h1 className="text-xl font-bold tracking-tight text-slate-900 md:text-2xl">
+        <h1 className="text-xl font-bold tracking-tight text-stone-900 md:text-2xl">
           {isDealer ? 'Inquiries Received' : 'My Inquiries'}
         </h1>
-        <p className="mt-1 text-sm text-slate-600">
+        <p className="mt-1 text-sm text-stone-600">
           {isDealer
-            ? 'Inquiry receipts contractors generated for your listings.'
-            : 'Receipts you generated. Share them with the dealer to confirm the deal.'}
+            ? 'Open quote requests from contractors. Confirm one to turn it into an order.'
+            : 'Open requests you generated. They move to Orders once the dealer confirms.'}
         </p>
       </div>
 
@@ -40,14 +57,14 @@ const MyInquiries: React.FC = () => {
       ) : inquiries.length === 0 ? (
         isDealer ? (
           <EmptyState
-            title="No inquiries yet"
+            title="No open inquiries"
             description="When a contractor generates an inquiry receipt for one of your materials, it appears here."
             actionLabel="Go to Dashboard"
             actionTo="/dealer"
           />
         ) : (
           <EmptyState
-            title="No inquiries yet"
+            title="No open inquiries"
             description="Open a material listing, enter the quantity you need, and generate your first inquiry receipt."
             actionLabel="Browse Materials"
             actionTo="/marketplace"
@@ -56,37 +73,12 @@ const MyInquiries: React.FC = () => {
       ) : (
         <ul className="space-y-3">
           {inquiries.map((inquiry) => (
-            <li key={inquiry.id}>
-              <Link
-                to={`/inquiries/${inquiry.id}`}
-                className="block rounded-xl border border-slate-200 bg-white p-4 transition-colors hover:border-blue-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
-              >
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <p className="font-mono text-xs font-semibold text-slate-500">
-                      {inquiry.receiptId}
-                    </p>
-                    <p className="mt-1 truncate text-[15px] font-semibold text-slate-900">
-                      {inquiry.item.name}
-                    </p>
-                    <p className="mt-0.5 text-xs text-slate-600">
-                      {formatNumber(inquiry.item.quantity)} {formatUnit(inquiry.item.unit)}
-                      {isDealer
-                        ? ` · ${inquiry.contractorName} · ${inquiry.contractorPhone}`
-                        : ` · ${inquiry.dealerShopName || inquiry.dealerName}`}
-                    </p>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-base font-bold tabular-nums text-blue-700">
-                      {formatINR(inquiry.estimatedTotal)}
-                    </p>
-                    <p className="mt-0.5 text-xs tabular-nums text-slate-500">
-                      {formatDateTimeIN(inquiry.createdAt)}
-                    </p>
-                  </div>
-                </div>
-              </Link>
-            </li>
+            <InquiryCard
+              key={inquiry.id}
+              inquiry={inquiry}
+              perspective={isDealer ? 'dealer' : 'contractor'}
+              showStatus={false}
+            />
           ))}
         </ul>
       )}

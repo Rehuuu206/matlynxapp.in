@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { Camera, Check } from 'lucide-react';
 import SearchSelect from '@/components/SearchSelect';
 import { useAuth } from '@/contexts/AuthContext';
@@ -16,7 +16,7 @@ import { notifyError, notifySuccess } from '@/lib/toast';
 
 const labelClasses = 'mb-1.5 block text-sm font-medium text-slate-700';
 const fieldClasses =
-  'h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2';
+  'h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-stone-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-stone-900 focus-visible:ring-offset-2';
 const errorClasses = 'mt-1 text-xs font-medium text-red-600';
 
 const ProfilePage: React.FC = () => {
@@ -120,7 +120,7 @@ const ProfilePage: React.FC = () => {
     if (!form.phone.trim()) {
       nextErrors.phone = 'Phone number is required';
     } else if (!isValidPhone(form.phone)) {
-      nextErrors.phone = 'Phone must be 10–12 digits';
+      nextErrors.phone = 'Phone must be 10â€“12 digits';
     }
     if (isDealer && !form.shopName.trim()) nextErrors.shopName = 'Shop name is required';
     if (!form.city.trim()) nextErrors.city = 'City is required';
@@ -199,7 +199,7 @@ const ProfilePage: React.FC = () => {
             <div>
               <label
                 htmlFor="profile-photo"
-                className="inline-flex h-11 cursor-pointer items-center justify-center rounded-lg border border-slate-300 px-3 text-sm font-semibold text-slate-800 hover:bg-slate-50 focus-within:ring-2 focus-within:ring-blue-600 focus-within:ring-offset-2"
+                className="inline-flex h-11 cursor-pointer items-center justify-center rounded-lg border border-slate-300 px-3 text-sm font-semibold text-slate-800 hover:bg-slate-50 focus-within:ring-2 focus-within:ring-stone-900 focus-within:ring-offset-2"
               >
                 {photo ? 'Change image' : 'Upload image'}
               </label>
@@ -210,7 +210,7 @@ const ProfilePage: React.FC = () => {
                 onChange={handlePhoto}
                 className="sr-only"
               />
-              <p className="mt-1 text-xs text-slate-500">JPG, PNG or WebP • Max 500KB</p>
+              <p className="mt-1 text-xs text-slate-500">JPG, PNG or WebP â€¢ Max 500KB</p>
             </div>
           </div>
         )}
@@ -275,7 +275,7 @@ const ProfilePage: React.FC = () => {
                       type="checkbox"
                       checked={sameAsPhone}
                       onChange={(event) => setSameAsPhone(event.target.checked)}
-                      className="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-600"
+                      className="h-4 w-4 rounded border-slate-300 text-stone-900 focus:ring-stone-900"
                     />
                     Same as Phone Number
                   </label>
@@ -316,7 +316,7 @@ const ProfilePage: React.FC = () => {
               onChange={update('street')}
               rows={2}
               placeholder="Building, street, landmark"
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-stone-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-stone-900 focus-visible:ring-offset-2"
             />
           </div>
 
@@ -404,7 +404,7 @@ const ProfilePage: React.FC = () => {
                   onChange={update('description')}
                   rows={2}
                   placeholder="What your shop stocks and how long you have been supplying."
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-stone-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-stone-900 focus-visible:ring-offset-2"
                 />
               </div>
 
@@ -419,9 +419,9 @@ const ProfilePage: React.FC = () => {
                         type="button"
                         onClick={() => toggleCategory(category)}
                         aria-pressed={selected}
-                        className={`inline-flex h-11 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 ${
+                        className={`inline-flex h-11 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900 focus-visible:ring-offset-2 ${
                           selected
-                            ? 'border-blue-200 bg-blue-50 text-blue-700'
+                            ? 'border-stone-300 bg-stone-100 text-stone-900'
                             : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
                         }`}
                       >
@@ -439,7 +439,7 @@ const ProfilePage: React.FC = () => {
         <div className="mt-5 border-t border-slate-100 pt-4">
           <button
             type="submit"
-            className="inline-flex h-11 w-full items-center justify-center rounded-lg bg-blue-700 px-5 text-sm font-semibold text-white hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+            className="inline-flex h-11 w-full items-center justify-center rounded-lg bg-stone-900 px-5 text-sm font-semibold text-white hover:bg-stone-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900 focus-visible:ring-offset-2"
           >
             Save Profile
           </button>

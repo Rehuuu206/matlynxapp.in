@@ -1,16 +1,12 @@
-import React, { useMemo } from 'react';
+﻿import React, { useMemo } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import MaterialForm, { MaterialFormValues } from '@/components/MaterialForm';
 import EmptyState from '@/components/EmptyState';
 import { useAuth } from '@/contexts/AuthContext';
 import { useProfile } from '@/contexts/ProfileContext';
-import {
-  addMaterial,
-  generateId,
-  getMaterialsByDealer,
-  updateMaterial,
-} from '@/lib/storage';
+import { generateId, getMaterialsByDealer } from '@/lib/storage';
+import { createMaterialInDb, updateMaterialInDb } from '@/lib/materialDb';
 import type { Material } from '@/types';
 import { notifyError, notifySuccess } from '@/lib/toast';
 
@@ -39,7 +35,7 @@ const MaterialEditor: React.FC = () => {
     );
   }
 
-  const handleSubmit = (values: MaterialFormValues) => {
+  const handleSubmit = async (values: MaterialFormValues) => {
     const now = new Date().toISOString();
     const dealerArea = profile?.address
       ? `${profile.address.area}, ${profile.address.city}`
@@ -59,12 +55,16 @@ const MaterialEditor: React.FC = () => {
     try {
       if (existing) {
         const priceChanged = existing.price !== values.price;
-        updateMaterial(existing.id, {
+        const result = await updateMaterialInDb(existing.id, {
           ...values,
           imageUrl: values.imageUrls[0],
           ...(priceChanged ? { priceUpdatedAt: now } : {}),
         });
-        notifySuccess('Listing updated');
+        if (!result.ok) {
+          notifyError(`Saved on this device. Cloud sync failed: ${result.error ?? 'unknown error'}`);
+        } else {
+          notifySuccess('Listing updated');
+        }
       } else {
         const material: Material = {
           ...values,
@@ -75,8 +75,12 @@ const MaterialEditor: React.FC = () => {
           createdAt: now,
           updatedAt: now,
         };
-        addMaterial(material);
-        notifySuccess('Listing published');
+        const result = await createMaterialInDb(material);
+        if (!result.ok) {
+          notifyError(`Saved on this device. Cloud sync failed: ${result.error ?? 'unknown error'}`);
+        } else {
+          notifySuccess('Listing published');
+        }
       }
 
       navigate('/dealer', { replace: true });
@@ -89,7 +93,7 @@ const MaterialEditor: React.FC = () => {
     <div className="mx-auto max-w-2xl">
       <Link
         to="/dealer"
-        className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-blue-700 hover:underline"
+        className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-stone-900 hover:underline"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
         Back to Dashboard

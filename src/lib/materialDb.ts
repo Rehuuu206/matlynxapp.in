@@ -14,7 +14,7 @@ export interface DbMaterialRow {
   dealer_city?: string | null;
   dealer_availability?: string | null;
   name: string;
-  category: string;
+  category?: string | null;
   brand?: string | null;
   price: number;
   quantity: number;
@@ -30,6 +30,8 @@ export interface DbMaterialRow {
   updated_at: string;
 }
 
+const IMAGE_BUCKET = 'material-images';
+
 export const rowToMaterial = (row: DbMaterialRow): Material => ({
   id: row.id,
   dealerEmail: row.dealer_email,
@@ -41,11 +43,11 @@ export const rowToMaterial = (row: DbMaterialRow): Material => ({
   dealerCity: row.dealer_city ?? undefined,
   dealerAvailability: row.dealer_availability ?? undefined,
   name: row.name,
-  category: row.category,
+  category: row.category ?? undefined,
   brand: row.brand ?? undefined,
   price: Number(row.price),
   quantity: Number(row.quantity),
-  unit: row.unit as any,
+  unit: row.unit as Material['unit'],
   description: row.description ?? '',
   imageUrl: row.image_url ?? undefined,
   imageUrls: row.image_urls ?? (row.image_url ? [row.image_url] : []),
@@ -57,7 +59,7 @@ export const rowToMaterial = (row: DbMaterialRow): Material => ({
   updatedAt: row.updated_at,
 });
 
-export const materialToRow = (m: Material): Partial<DbMaterialRow> => ({
+export const materialToRow = (m: Material): DbMaterialRow => ({
   id: m.id,
   dealer_email: m.dealerEmail,
   dealer_name: m.dealerName,
@@ -76,7 +78,7 @@ export const materialToRow = (m: Material): Partial<DbMaterialRow> => ({
   description: m.description,
   image_url: m.imageUrl ?? null,
   image_urls: m.imageUrls ?? (m.imageUrl ? [m.imageUrl] : null),
-  distance_km: m.distanceKm ?? '1.5 km away',
+  distance_km: m.distanceKm ? String(m.distanceKm) : '1.5 km away',
   is_active: m.isActive,
   price_updated_at: m.priceUpdatedAt,
   price_valid_until: m.priceValidUntil ?? null,
@@ -84,106 +86,196 @@ export const materialToRow = (m: Material): Partial<DbMaterialRow> => ({
   updated_at: m.updatedAt,
 });
 
+/** Public URLs we already uploaded, so an edit does not re-upload the same photo. */
+const uploadedUrls = new Map<string, string>();
+
+const isDataUrl = (value: string) => value.startsWith('data:');
+
+const slug = (value: string) => value.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '');
+
+async function uploadImage(dataUrl: string, materialId: string, index: number): Promise<string | null> {
+  if (uploadedUrls.has(dataUrl)) return uploadedUrls.get(dataUrl) ?? null;
+
+  const client = await getSupabaseClient();
+  if (!client) return null;
+
+  try {
+    const blob = await (await fetch(dataUrl)).blob();
+    const extension = blob.type.includes('png') ? 'png' : blob.type.includes('webp') ? 'webp' : 'jpg';
+    const path = `${slug(materialId)}/${index}-${Date.now()}.${extension}`;
+
+    const { error } = await client.storage.from(IMAGE_BUCKET).upload(path, blob, {
+      upsert: true,
+      contentType: blob.type || 'image/jpeg',
+      cacheControl: '31536000',
+    });
+    if (error) return null;
+
+    const { data } = client.storage.from(IMAGE_BUCKET).getPublicUrl(path);
+    if (!data?.publicUrl) return null;
+
+    uploadedUrls.set(dataUrl, data.publicUrl);
+    return data.publicUrl;
+  } catch {
+    return null;
+  }
+}
+
 /**
- * Loads materials from Supabase Database if available.
- * If Supabase is not reachable, the table isn't created yet, or returns 0 rows,
- * falls back to local storage and showcase materials.
+ * Replaces inline base64 photos with Storage URLs where possible. Anything that
+ * cannot be uploaded keeps its data URL so the listing still renders everywhere.
+ */
+async function prepareImages(material: Material): Promise<Map<string, string>> {
+  const replacements = new Map<string, string>();
+  const sources = [material.imageUrl, ...(material.imageUrls ?? [])].filter(
+    (value): value is string => Boolean(value),
+  );
+
+  for (const [index, source] of sources.entries()) {
+    if (!isDataUrl(source)) continue;
+    const url = await uploadImage(source, material.id, index);
+    if (url) replacements.set(source, url);
+  }
+
+  return replacements;
+}
+
+function applyImageReplacements(material: Material, replacements: Map<string, string>): Material {
+  if (replacements.size === 0) return material;
+  const swap = (value?: string) => (value && replacements.get(value)) || value;
+  return {
+    ...material,
+    imageUrl: swap(material.imageUrl),
+    imageUrls: material.imageUrls?.map((url) => swap(url) ?? url),
+  };
+}
+
+const MIGRATED_KEY = 'matlynx_materials_migrated';
+
+/**
+ * Loads listings from Supabase. The cloud copy wins whenever the query succeeds,
+ * even when it is empty, so a second device never silently falls back to its own
+ * localStorage copy.
+ *
+ * On the first successful read this device uploads any listings it already had,
+ * which is what recovers inventory created before the cloud tables existed.
  */
 export async function fetchMaterialsFromDb(): Promise<Material[]> {
-  if (isSupabaseConfigured) {
-    try {
-      const client = await getSupabaseClient();
-      if (client) {
-        const { data, error } = await client
-          .from('materials')
-          .select('*')
-          .order('created_at', { ascending: false });
+  const local = getMaterials();
 
-        if (!error && data && data.length > 0) {
-          const list = data.map(rowToMaterial);
-          // Sync to local cache
-          saveMaterials(list);
-          return list;
-        }
+  if (!isSupabaseConfigured) return local;
+
+  try {
+    const client = await getSupabaseClient();
+    if (!client) return local;
+
+    const read = () =>
+      client.from('materials').select('*').order('created_at', { ascending: false });
+
+    const first = await read();
+    if (first.error) return local;
+
+    if (!localStorage.getItem(MIGRATED_KEY) && local.length > 0) {
+      await client.from('materials').upsert(local.map((material) => materialToRow(material)), {
+        onConflict: 'id',
+      });
+      localStorage.setItem(MIGRATED_KEY, '1');
+
+      const second = await read();
+      if (!second.error) {
+        const merged = (second.data ?? []).map((row) => rowToMaterial(row as DbMaterialRow));
+        saveMaterials(merged);
+        return merged;
       }
-    } catch {
-      // Supabase table or network issue; safely fall back to local storage
+      return local;
     }
-  }
 
-  // Fallback to localStorage or pre-seeded materials
-  const localList = getMaterials();
-  if (localList && localList.length > 0) {
-    return localList;
+    const remote = (first.data ?? []).map((row) => rowToMaterial(row as DbMaterialRow));
+    saveMaterials(remote);
+    return remote;
+  } catch {
+    return local;
   }
+}
 
-  // Seed showcase materials locally
+export interface SyncResult {
+  ok: boolean;
+  error?: string;
+}
+
+export async function createMaterialInDb(material: Material): Promise<SyncResult> {
+  const local = getMaterials();
+  saveMaterials([material, ...local.filter((m) => m.id !== material.id)]);
+
+  if (!isSupabaseConfigured) return { ok: false, error: 'Supabase is not configured' };
+
+  try {
+    const client = await getSupabaseClient();
+    if (!client) return { ok: false, error: 'Supabase is not configured' };
+
+    const prepared = applyImageReplacements(material, await prepareImages(material));
+    if (prepared.imageUrl !== material.imageUrl || prepared.imageUrls !== material.imageUrls) {
+      saveMaterials(
+        getMaterials().map((item) => (item.id === prepared.id ? prepared : item)),
+      );
+    }
+
+    const { error } = await client.from('materials').upsert(materialToRow(prepared), {
+      onConflict: 'id',
+    });
+    return error ? { ok: false, error: error.message } : { ok: true };
+  } catch (error) {
+    return { ok: false, error: error instanceof Error ? error.message : 'Could not reach Supabase' };
+  }
+}
+
+export async function updateMaterialInDb(id: string, updates: Partial<Material>): Promise<SyncResult> {
+  const updatedAt = new Date().toISOString();
+  const next = getMaterials().map((m) => (m.id === id ? { ...m, ...updates, updatedAt } : m));
+  const target = next.find((m) => m.id === id);
+  if (!target) return { ok: false, error: 'Listing not found' };
+  saveMaterials(next);
+
+  if (!isSupabaseConfigured) return { ok: false, error: 'Supabase is not configured' };
+
+  try {
+    const client = await getSupabaseClient();
+    if (!client) return { ok: false, error: 'Supabase is not configured' };
+
+    const prepared = applyImageReplacements(target, await prepareImages(target));
+    const { error } = await client.from('materials').upsert(materialToRow(prepared), {
+      onConflict: 'id',
+    });
+    if (error) return { ok: false, error: error.message };
+
+    if (prepared !== target) {
+      saveMaterials(getMaterials().map((item) => (item.id === id ? prepared : item)));
+    }
+    return { ok: true };
+  } catch (error) {
+    return { ok: false, error: error instanceof Error ? error.message : 'Could not reach Supabase' };
+  }
+}
+
+export async function deleteMaterialFromDb(id: string): Promise<SyncResult> {
+  saveMaterials(getMaterials().filter((m) => m.id !== id));
+
+  if (!isSupabaseConfigured) return { ok: false, error: 'Supabase is not configured' };
+
+  try {
+    const client = await getSupabaseClient();
+    if (!client) return { ok: false, error: 'Supabase is not configured' };
+    const { error } = await client.from('materials').delete().eq('id', id);
+    return error ? { ok: false, error: error.message } : { ok: true };
+  } catch (error) {
+    return { ok: false, error: error instanceof Error ? error.message : 'Could not reach Supabase' };
+  }
+}
+
+/** Seeds the showcase listings when the cloud and this device are both empty. */
+export function ensureShowcaseMaterials(): Material[] {
+  const local = getMaterials();
+  if (local.length > 0) return local;
   saveMaterials(SHOWCASE_MATERIALS);
   return SHOWCASE_MATERIALS;
-}
-
-/**
- * Creates or inserts a new material in Supabase DB and local storage.
- */
-export async function createMaterialInDb(material: Material): Promise<void> {
-  // Update local storage first for instant feedback
-  const list = getMaterials();
-  const next = [material, ...list.filter((m) => m.id !== material.id)];
-  saveMaterials(next);
-
-  if (isSupabaseConfigured) {
-    try {
-      const client = await getSupabaseClient();
-      if (client) {
-        const row = materialToRow(material);
-        await client.from('materials').upsert(row);
-      }
-    } catch (err) {
-      console.warn('Could not sync material creation to Supabase:', err);
-    }
-  }
-}
-
-/**
- * Updates a material in Supabase DB and local storage.
- */
-export async function updateMaterialInDb(id: string, updates: Partial<Material>): Promise<void> {
-  const list = getMaterials();
-  const next = list.map((m) => (m.id === id ? { ...m, ...updates, updatedAt: new Date().toISOString() } : m));
-  saveMaterials(next);
-
-  if (isSupabaseConfigured) {
-    try {
-      const client = await getSupabaseClient();
-      if (client) {
-        const updated = next.find((m) => m.id === id);
-        if (updated) {
-          const row = materialToRow(updated);
-          await client.from('materials').update(row).eq('id', id);
-        }
-      }
-    } catch (err) {
-      console.warn('Could not sync material update to Supabase:', err);
-    }
-  }
-}
-
-/**
- * Deletes a material from Supabase DB and local storage.
- */
-export async function deleteMaterialFromDb(id: string): Promise<void> {
-  const list = getMaterials();
-  const next = list.filter((m) => m.id !== id);
-  saveMaterials(next);
-
-  if (isSupabaseConfigured) {
-    try {
-      const client = await getSupabaseClient();
-      if (client) {
-        await client.from('materials').delete().eq('id', id);
-      }
-    } catch (err) {
-      console.warn('Could not sync material deletion to Supabase:', err);
-    }
-  }
 }

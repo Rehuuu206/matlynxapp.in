@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Eye, EyeOff, HardHat, Store } from 'lucide-react';
 import AuthLayout, {
@@ -14,6 +14,7 @@ import { clearGoogleIdentity, readGoogleIdentity } from '@/lib/googleAuth';
 import { isSupabaseConfigured, sendEmailOtp, verifyEmailOtp } from '@/lib/emailOtp';
 import { CITY_SUGGESTIONS, canonicalCity } from '@/lib/places';
 import { findUserByEmail } from '@/lib/storage';
+import { syncProfileToCloud } from '@/lib/profilesDb';
 import { notifySuccess } from '@/lib/toast';
 import { User, UserRole } from '@/types';
 import { isValidPhone } from '@/types/profile';
@@ -21,16 +22,16 @@ import { isValidPhone } from '@/types/profile';
 type Step = 'account' | 'verify' | 'profile';
 
 const STEP_LABELS: Record<Step, string> = {
-  account: 'Step 1 of 3 · Account',
-  verify: 'Step 2 of 3 · Verify email',
-  profile: 'Step 3 of 3 · Details',
+  account: 'Step 1 of 3 Â· Account',
+  verify: 'Step 2 of 3 Â· Verify email',
+  profile: 'Step 3 of 3 Â· Details',
 };
 
 const onlyDigits = (value: string) => value.replace(/\D/g, '').slice(0, 10);
 
 /**
  * Signup is a three-step flow for email accounts:
- * account details → emailed 6-digit code → contact details.
+ * account details â†’ emailed 6-digit code â†’ contact details.
  * Google signups skip straight to the contact step, since Google verified the email.
  */
 const Register: React.FC = () => {
@@ -177,11 +178,13 @@ const Register: React.FC = () => {
       setFormError(result.error || 'Could not create the account.');
       return;
     }
+
+    void syncProfileToCloud(newUser);
     if (googleSignup) clearGoogleIdentity();
   };
 
   const roleCardClasses = (value: UserRole) =>
-    `flex h-auto flex-col items-start gap-1 rounded-xl border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1d4ed8] focus-visible:ring-offset-2 ${
+    `flex h-auto flex-col items-start gap-1 rounded-xl border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111c2e] focus-visible:ring-offset-2 ${
       role === value
         ? 'border-2 border-[#111c2e] bg-[#f4f0e8] text-[#111c2e]'
         : 'border border-[#d9d2c4] bg-white text-[#374151] hover:border-[#c7c1b3]'
@@ -220,7 +223,7 @@ const Register: React.FC = () => {
           clearGoogleIdentity();
           navigate('/login', { replace: true });
         }}
-        className="font-semibold text-[#1d4ed8] hover:underline"
+        className="font-semibold text-[#111c2e] hover:underline"
       >
         Use a different one
       </button>
@@ -237,7 +240,7 @@ const Register: React.FC = () => {
           setErrors({});
           setFormError('');
         }}
-        className="font-semibold text-[#1d4ed8] hover:underline"
+        className="font-semibold text-[#111c2e] hover:underline"
       >
         Use a different one
       </button>
@@ -245,7 +248,7 @@ const Register: React.FC = () => {
   ) : (
     <>
       Already registered?{' '}
-      <Link to="/login" className="font-semibold text-[#1d4ed8] hover:underline">
+      <Link to="/login" className="font-semibold text-[#111c2e] hover:underline">
         Log In
       </Link>
     </>
@@ -362,7 +365,7 @@ const Register: React.FC = () => {
           </div>
 
           <button type="submit" disabled={busy} className={authPrimaryButton}>
-            {busy ? 'Sending code…' : 'Send code'}
+            {busy ? 'Sending codeâ€¦' : 'Send code'}
           </button>
 
           {!isSupabaseConfigured && (
@@ -402,7 +405,7 @@ const Register: React.FC = () => {
           </div>
 
           <button type="submit" disabled={busy} className={authPrimaryButton}>
-            {busy ? 'Checking…' : 'Verify and continue'}
+            {busy ? 'Checkingâ€¦' : 'Verify and continue'}
           </button>
 
           <div className="text-center">
@@ -410,7 +413,7 @@ const Register: React.FC = () => {
               type="button"
               onClick={handleResend}
               disabled={resendIn > 0 || busy}
-              className="text-xs font-semibold text-[#1d4ed8] hover:underline disabled:pointer-events-none disabled:opacity-50"
+              className="text-xs font-semibold text-[#111c2e] hover:underline disabled:pointer-events-none disabled:opacity-50"
             >
               {resendIn > 0 ? `Resend code in ${resendIn}s` : 'Resend code'}
             </button>
@@ -447,7 +450,7 @@ const Register: React.FC = () => {
           </div>
 
           <fieldset>
-            <legend className={authLabel}>I am a…</legend>
+            <legend className={authLabel}>I am aâ€¦</legend>
             <div className="grid grid-cols-2 gap-3">
               <button
                 type="button"
@@ -480,7 +483,7 @@ const Register: React.FC = () => {
             <label htmlFor="reg-phone" className={authLabel}>
               Phone Number
             </label>
-            <div className="flex h-12 overflow-hidden rounded-xl border border-[#d9d2c4] bg-[#f4f0e8] focus-within:border-[#1d4ed8] focus-within:ring-2 focus-within:ring-[#1d4ed8]/30">
+            <div className="flex h-12 overflow-hidden rounded-xl border border-[#d9d2c4] bg-[#f4f0e8] focus-within:border-[#111c2e] focus-within:ring-2 focus-within:ring-[#111c2e]/30">
               <span className="flex items-center border-r border-[#d9d2c4] bg-[#eae4d8] px-3 text-sm font-medium text-[#6b7280]">
                 +91
               </span>

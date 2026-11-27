@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { Profile, isProfileComplete } from '@/types/profile';
 import { getProfileByUserId, saveProfile as saveProfileStorage } from '@/lib/profileStorage';
+import { fetchRemoteShopProfile, syncProfileToCloud } from '@/lib/profilesDb';
 import { useAuth } from '@/contexts/AuthContext';
 
 interface ProfileContextType {
@@ -35,8 +36,20 @@ export const ProfileProvider: React.FC<{ children: ReactNode }> = ({ children })
     }
     
     const existingProfile = getProfileByUserId(user.email);
-    setProfile(existingProfile);
-    setIsLoading(false);
+    if (existingProfile) {
+      setProfile(existingProfile);
+      setIsLoading(false);
+      return;
+    }
+
+    // Nothing on this device yet: a returning dealer may have saved it before.
+    void fetchRemoteShopProfile(user.email).then((remote) => {
+      if (remote) {
+        saveProfileStorage(remote);
+        setProfile(remote);
+      }
+      setIsLoading(false);
+    });
   };
 
   const refreshProfile = () => {
@@ -60,6 +73,7 @@ export const ProfileProvider: React.FC<{ children: ReactNode }> = ({ children })
 
     saveProfileStorage(fullProfile);
     setProfile({ ...fullProfile, isComplete: isProfileComplete(fullProfile) });
+    void syncProfileToCloud(user, { ...fullProfile, isComplete: isProfileComplete(fullProfile) });
   };
 
   return (

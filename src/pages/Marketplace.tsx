@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+﻿import React, { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { SlidersHorizontal, Search, X, Check, ArrowUpDown, MapPin } from 'lucide-react';
 import MaterialCard from '@/components/MaterialCard';
@@ -6,12 +6,6 @@ import EmptyState from '@/components/EmptyState';
 import { MaterialGridSkeleton } from '@/components/Skeletons';
 import { fetchMaterialsFromDb } from '@/lib/materialDb';
 import { resolveDealer } from '@/lib/material';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
 import type { Material } from '@/types';
 
 type SortOption = 'newest' | 'price-asc' | 'price-desc' | 'distance';
@@ -36,7 +30,7 @@ const Marketplace: React.FC = () => {
 
   // Search & Filter state
   const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
+  const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [query, setQuery] = useState(searchParams.get('q') ?? '');
   const [selectedCategory, setSelectedCategory] = useState<string>(searchParams.get('category') || 'All');
@@ -189,10 +183,16 @@ const Marketplace: React.FC = () => {
           {/* Left Circular Sliders Filter Button */}
           <button
             type="button"
-            onClick={() => setIsFilterModalOpen(true)}
+            onClick={() => setIsFilterOpen((open) => !open)}
             aria-label="Filter and sort materials"
+            aria-expanded={isFilterOpen}
+            aria-controls="marketplace-filter-panel"
             title="Filter and sort options"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-stone-200/90 bg-white text-stone-800 shadow-2xs transition hover:bg-stone-50 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900"
+            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900 ${
+              isFilterOpen
+                ? 'border-stone-900 bg-stone-900 text-white'
+                : 'border-stone-200/90 bg-white text-stone-800 shadow-2xs hover:bg-stone-50'
+            }`}
           >
             <SlidersHorizontal className="h-5 w-5 stroke-[1.9]" />
           </button>
@@ -229,6 +229,101 @@ const Marketplace: React.FC = () => {
             <Search className="h-5 w-5 stroke-[1.9]" />
           </button>
         </div>
+
+        {/* Inline filter panel: expands below the controls and pushes the grid down */}
+        {isFilterOpen && (
+          <div
+            id="marketplace-filter-panel"
+            className="animate-in fade-in slide-in-from-top-2 overflow-hidden rounded-2xl border border-stone-200 bg-white p-4 shadow-sm duration-200"
+          >
+            <div className="space-y-4">
+              <div>
+                <p className="mb-2 flex items-center gap-1.5 text-sm font-bold text-stone-900">
+                  <ArrowUpDown className="h-4 w-4" aria-hidden="true" />
+                  Sort by
+                </p>
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  {[
+                    { id: 'newest', label: 'Newest First' },
+                    { id: 'distance', label: 'Nearest' },
+                    { id: 'price-asc', label: 'Price: Low to High' },
+                    { id: 'price-desc', label: 'Price: High to Low' },
+                  ].map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setSort(opt.id as SortOption)}
+                      aria-pressed={sort === opt.id}
+                      className={`flex min-h-10 items-center justify-between gap-1 rounded-xl border px-2.5 py-2 text-left text-[11px] leading-tight transition sm:text-xs ${
+                        sort === opt.id
+                          ? 'border-stone-900 bg-stone-900 font-semibold text-white'
+                          : 'border-stone-200 bg-white text-stone-700 hover:bg-stone-100'
+                      }`}
+                    >
+                      <span>{opt.label}</span>
+                      {sort === opt.id && <Check className="h-3.5 w-3.5 shrink-0" />}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {availableCities.length > 0 && (
+                <div>
+                  <p className="mb-2 flex items-center gap-1.5 text-sm font-bold text-stone-900">
+                    <MapPin className="h-4 w-4" aria-hidden="true" />
+                    Location
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedCity('All')}
+                      aria-pressed={selectedCity === 'All'}
+                      className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
+                        selectedCity === 'All'
+                          ? 'bg-stone-900 text-white'
+                          : 'border border-stone-200 bg-white text-stone-700 hover:bg-stone-100'
+                      }`}
+                    >
+                      All Locations
+                    </button>
+                    {availableCities.map((city) => (
+                      <button
+                        key={city}
+                        type="button"
+                        onClick={() => setSelectedCity(city)}
+                        aria-pressed={selectedCity === city}
+                        className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
+                          selectedCity === city
+                            ? 'bg-stone-900 text-white'
+                            : 'border border-stone-200 bg-white text-stone-700 hover:bg-stone-100'
+                        }`}
+                      >
+                        {city}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div className="flex items-center justify-between gap-3 border-t border-stone-100 pt-3">
+                <button
+                  type="button"
+                  onClick={clearAllFilters}
+                  className="text-xs font-semibold text-stone-600 underline hover:text-stone-900"
+                >
+                  Reset all
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsFilterOpen(false)}
+                  className="h-10 rounded-xl bg-stone-900 px-5 text-xs font-bold text-white shadow-xs hover:bg-stone-800 active:scale-[0.99]"
+                >
+                  Done
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Active Filter summary if applied */}
         {(query || selectedCity !== 'All' || sort !== 'newest') && (
@@ -330,92 +425,6 @@ const Marketplace: React.FC = () => {
         />
       </div>
 
-      {/* Filter & Sort Dialog */}
-      <Dialog open={isFilterModalOpen} onOpenChange={setIsFilterModalOpen}>
-        <DialogContent className="max-w-sm rounded-3xl bg-[#faf8f5] p-6 text-stone-800">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-lg font-bold text-stone-900">
-              <SlidersHorizontal className="h-5 w-5" />
-              Sort & Filters
-            </DialogTitle>
-          </DialogHeader>
-
-          <div className="mt-4 space-y-4 text-xs">
-            {/* Sort Order */}
-            <div>
-              <p className="font-bold text-stone-900 text-sm mb-2 flex items-center gap-1.5">
-                <ArrowUpDown className="h-4 w-4" /> Sort By
-              </p>
-              <div className="grid grid-cols-2 gap-2">
-                {[
-                  { id: 'newest', label: 'Newest First' },
-                  { id: 'distance', label: 'Nearest Distance' },
-                  { id: 'price-asc', label: 'Price: Low to High' },
-                  { id: 'price-desc', label: 'Price: High to Low' },
-                ].map((opt) => (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    onClick={() => setSort(opt.id as SortOption)}
-                    className={`flex items-center justify-between rounded-xl p-2.5 text-left border transition ${
-                      sort === opt.id
-                        ? 'border-stone-900 bg-stone-900 text-white font-semibold'
-                        : 'border-stone-200 bg-white text-stone-700 hover:bg-stone-100'
-                    }`}
-                  >
-                    <span>{opt.label}</span>
-                    {sort === opt.id && <Check className="h-3.5 w-3.5" />}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* City Filter */}
-            {availableCities.length > 0 && (
-              <div>
-                <p className="font-bold text-stone-900 text-sm mb-2 flex items-center gap-1.5">
-                  <MapPin className="h-4 w-4" /> Location / City
-                </p>
-                <div className="flex flex-wrap gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => setSelectedCity('All')}
-                    className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
-                      selectedCity === 'All'
-                        ? 'bg-stone-900 text-white'
-                        : 'bg-white text-stone-700 border border-stone-200 hover:bg-stone-100'
-                    }`}
-                  >
-                    All Locations
-                  </button>
-                  {availableCities.map((city) => (
-                    <button
-                      key={city}
-                      type="button"
-                      onClick={() => setSelectedCity(city)}
-                      className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
-                        selectedCity === city
-                          ? 'bg-stone-900 text-white'
-                          : 'bg-white text-stone-700 border border-stone-200 hover:bg-stone-100'
-                      }`}
-                    >
-                      {city}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setIsFilterModalOpen(false)}
-            className="mt-5 w-full rounded-2xl bg-stone-900 py-3 text-xs font-bold text-white shadow-xs hover:bg-stone-800"
-          >
-            Apply Filters
-          </button>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 };

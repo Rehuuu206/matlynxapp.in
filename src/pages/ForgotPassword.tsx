@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Brand from '@/components/Brand';
 
@@ -27,7 +27,7 @@ const ForgotPassword: React.FC = () => {
     <div className="flex min-h-screen flex-col items-center justify-center bg-slate-50 px-4 py-10">
       <Link
         to="/"
-        className="mb-6 flex flex-col items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+        className="mb-6 flex flex-col items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900 focus-visible:ring-offset-2"
       >
         <Brand markClassName="h-9 w-9" wordmarkClassName="text-xl" />
         <span className="mt-2 text-sm text-slate-600">Construction Materials Marketplace</span>
@@ -56,13 +56,13 @@ const ForgotPassword: React.FC = () => {
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <Link
                 to="/login"
-                className="flex h-11 items-center justify-center rounded-lg bg-blue-700 text-sm font-semibold text-white hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+                className="flex h-11 items-center justify-center rounded-lg bg-stone-900 text-sm font-semibold text-white hover:bg-stone-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900 focus-visible:ring-offset-2"
               >
                 Back to Log In
               </Link>
               <Link
                 to="/register"
-                className="flex h-11 items-center justify-center rounded-lg border border-slate-300 text-sm font-semibold text-slate-800 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+                className="flex h-11 items-center justify-center rounded-lg border border-slate-300 text-sm font-semibold text-slate-800 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900 focus-visible:ring-offset-2"
               >
                 Register
               </Link>
@@ -82,20 +82,20 @@ const ForgotPassword: React.FC = () => {
                 onChange={(event) => setEmail(event.target.value)}
                 placeholder="you@example.com"
                 aria-invalid={Boolean(error)}
-                className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+                className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-stone-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-stone-900 focus-visible:ring-offset-2"
               />
               {error && <p className="mt-1 text-xs font-medium text-red-600">{error}</p>}
             </div>
 
             <button
               type="submit"
-              className="h-11 w-full rounded-lg bg-blue-700 text-sm font-semibold text-white hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+              className="h-11 w-full rounded-lg bg-stone-900 text-sm font-semibold text-white hover:bg-stone-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900 focus-visible:ring-offset-2"
             >
               Continue
             </button>
 
             <p className="text-center text-sm">
-              <Link to="/login" className="font-semibold text-blue-700 hover:underline">
+              <Link to="/login" className="font-semibold text-stone-900 hover:underline">
                 Back to Log In
               </Link>
             </p>

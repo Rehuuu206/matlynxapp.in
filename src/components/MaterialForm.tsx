@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+﻿import React, { useEffect, useRef, useState } from 'react';
 import { ImagePlus, X } from 'lucide-react';
 import SelectField from '@/components/SelectField';
 import type { Material, MaterialUnit } from '@/types';
@@ -28,7 +28,7 @@ interface MaterialFormProps {
 
 const labelClasses = 'mb-1.5 block text-sm font-medium text-slate-700';
 const fieldClasses =
-  'h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2';
+  'h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-stone-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-stone-900 focus-visible:ring-offset-2';
 const errorClasses = 'mt-1 text-xs font-medium text-red-600';
 
 const CATEGORY_OPTIONS = MATERIAL_CATEGORIES.map((item) => ({ value: item, label: item }));
@@ -168,7 +168,7 @@ const MaterialForm: React.FC<MaterialFormProps> = ({ material, onSubmit, onCance
       <div className="grid grid-cols-2 gap-3">
         <div>
           <label htmlFor="material-price" className={labelClasses}>
-            Price (₹)
+            Price (â‚¹)
           </label>
           <input
             id="material-price"
@@ -229,9 +229,9 @@ const MaterialForm: React.FC<MaterialFormProps> = ({ material, onSubmit, onCance
               type="button"
               onClick={() => setIsActive(option.value)}
               aria-pressed={isActive === option.value}
-              className={`h-11 flex-1 rounded-md text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+              className={`h-11 flex-1 rounded-md text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900 ${
                 isActive === option.value
-                  ? 'bg-blue-50 text-blue-700'
+                  ? 'bg-stone-100 text-stone-900'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
@@ -254,7 +254,7 @@ const MaterialForm: React.FC<MaterialFormProps> = ({ material, onSubmit, onCance
           onChange={(event) => setDescription(event.target.value)}
           rows={3}
           placeholder="Grade, size, quality notes or delivery terms."
-          className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+          className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-stone-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-stone-900 focus-visible:ring-offset-2"
         />
       </div>
 
@@ -275,11 +275,11 @@ const MaterialForm: React.FC<MaterialFormProps> = ({ material, onSubmit, onCance
         <span className={labelClasses}>Images</span>
         <label
           htmlFor="material-images"
-          className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-6 text-center hover:border-blue-600 focus-within:ring-2 focus-within:ring-blue-600 focus-within:ring-offset-2"
+          className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-6 text-center hover:border-stone-900 focus-within:ring-2 focus-within:ring-stone-900 focus-within:ring-offset-2"
         >
           <ImagePlus className="mb-2 h-6 w-6 text-slate-500" aria-hidden="true" />
           <span className="text-sm font-medium text-slate-700">Click to upload images</span>
-          <span className="mt-0.5 text-xs text-slate-500">JPG, PNG, or WebP • Max 5MB per image</span>
+          <span className="mt-0.5 text-xs text-slate-500">JPG, PNG, or WebP â€¢ Max 5MB per image</span>
           <input
             ref={fileInputRef}
             id="material-images"
@@ -304,7 +304,7 @@ const MaterialForm: React.FC<MaterialFormProps> = ({ material, onSubmit, onCance
                   type="button"
                   onClick={() => setImageUrls((current) => current.filter((_, i) => i !== index))}
                   aria-label={`Remove image ${index + 1}`}
-                  className="absolute -right-1 -top-1 flex h-7 w-7 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                  className="absolute -right-1 -top-1 flex h-7 w-7 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900"
                 >
                   <X className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
@@ -318,13 +318,13 @@ const MaterialForm: React.FC<MaterialFormProps> = ({ material, onSubmit, onCance
         <button
           type="button"
           onClick={onCancel}
-          className="inline-flex h-11 items-center justify-center rounded-lg border border-slate-300 px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+          className="inline-flex h-11 items-center justify-center rounded-lg border border-slate-300 px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900 focus-visible:ring-offset-2"
         >
           Cancel
         </button>
         <button
           type="submit"
-          className="inline-flex h-11 items-center justify-center rounded-lg bg-blue-700 px-5 text-sm font-semibold text-white hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+          className="inline-flex h-11 items-center justify-center rounded-lg bg-stone-900 px-5 text-sm font-semibold text-white hover:bg-stone-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900 focus-visible:ring-offset-2"
         >
           {material ? 'Save Changes' : 'Publish Listing'}
         </button>

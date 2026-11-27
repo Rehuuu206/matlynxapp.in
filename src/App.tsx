@@ -16,6 +16,7 @@ import LandingPage from "@/pages/LandingPage";
 import Marketplace from "@/pages/Marketplace";
 import MaterialDetail from "@/pages/MaterialDetail";
 import MyInquiries from "@/pages/MyInquiries";
+import Orders from "@/pages/Orders";
 import InquiryReceipt from "@/pages/InquiryReceipt";
 import DealerDashboard from "@/pages/DealerDashboard";
 import DealerMaterials from "@/pages/DealerMaterials";
@@ -97,7 +98,7 @@ const AppRoutes = () => (
         path="/orders"
         element={
           <RequireAuth>
-            <MyInquiries />
+            <Orders />
           </RequireAuth>
         }
       />

@@ -1,4 +1,4 @@
-import * as React from "react";
+﻿import * as React from "react";
 import * as SelectPrimitive from "@radix-ui/react-select";
 import { Check, ChevronDown, ChevronUp } from "lucide-react";
 
@@ -17,7 +17,7 @@ const SelectTrigger = React.forwardRef<
   <SelectPrimitive.Trigger
     ref={ref}
     className={cn(
-      "flex h-11 w-full items-center justify-between gap-2 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 ring-offset-background placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500 data-[placeholder]:text-slate-400 [&>span]:line-clamp-1 [&>span]:text-left",
+      "flex h-11 w-full items-center justify-between gap-2 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 ring-offset-background placeholder:text-slate-400 focus:border-stone-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-stone-900 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500 data-[placeholder]:text-slate-400 [&>span]:line-clamp-1 [&>span]:text-left",
       className,
     )}
     {...props}
@@ -98,14 +98,14 @@ const SelectItem = React.forwardRef<
   <SelectPrimitive.Item
     ref={ref}
     className={cn(
-      "relative flex h-10 w-full cursor-pointer select-none items-center rounded-md pl-8 pr-3 text-sm text-slate-700 outline-none data-[highlighted]:bg-blue-50 data-[highlighted]:text-blue-900 data-[state=checked]:font-semibold data-[state=checked]:text-slate-900 data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+      "relative flex h-10 w-full cursor-pointer select-none items-center rounded-md pl-8 pr-3 text-sm text-slate-700 outline-none data-[highlighted]:bg-stone-100 data-[highlighted]:text-stone-900 data-[state=checked]:font-semibold data-[state=checked]:text-slate-900 data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
       className,
     )}
     {...props}
   >
     <span className="absolute left-2.5 flex h-4 w-4 items-center justify-center">
       <SelectPrimitive.ItemIndicator>
-        <Check className="h-3.5 w-3.5 text-blue-700" aria-hidden="true" />
+        <Check className="h-3.5 w-3.5 text-stone-900" aria-hidden="true" />
       </SelectPrimitive.ItemIndicator>
     </span>
 

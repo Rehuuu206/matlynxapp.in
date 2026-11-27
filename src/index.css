@@ -5,7 +5,7 @@
 @layer base {
   :root {
     /* Surfaces */
-    --background: 210 40% 98%; /* #F8FAFC */
+    --background: 40 33% 97%; /* #FAF8F5 */
     --foreground: 222 47% 11%; /* #0F172A */
 
     --card: 0 0% 100%;
@@ -14,8 +14,8 @@
     --popover: 0 0% 100%;
     --popover-foreground: 222 47% 11%;
 
-    /* Brand blue */
-    --primary: 224 76% 48%; /* #1D4ED8 */
+    /* Monochrome brand: off-white, white and near-black */
+    --primary: 222 47% 11%; /* #111C2E */
     --primary-foreground: 0 0% 100%;
 
     --secondary: 210 40% 96%; /* #F1F5F9 */
@@ -24,8 +24,8 @@
     --muted: 210 40% 96%;
     --muted-foreground: 215 16% 47%; /* #64748B */
 
-    --accent: 214 100% 97%; /* #EFF6FF */
-    --accent-foreground: 224 76% 40%;
+    --accent: 40 20% 96%; /* #F7F4EF */
+    --accent-foreground: 222 47% 11%;
 
     --destructive: 0 72% 51%; /* #DC2626 */
     --destructive-foreground: 0 0% 100%;
@@ -38,14 +38,14 @@
 
     --border: 214 32% 91%; /* #E2E8F0 */
     --input: 214 32% 91%;
-    --ring: 221 83% 53%; /* #2563EB */
+    --ring: 222 47% 11%; /* #111C2E */
 
     --radius: 0.5rem;
   }
 
   html {
     font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
-    background-color: #f8fafc;
+    background-color: #faf8f5;
     color: #0f172a;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -61,6 +61,18 @@
 
   .tabular-nums {
     font-variant-numeric: tabular-nums;
+  }
+
+  /* Native controls follow the monochrome brand instead of the browser blue */
+  input[type='checkbox'],
+  input[type='radio'],
+  progress {
+    accent-color: #111c2e;
+  }
+
+  ::selection {
+    background-color: #111c2e;
+    color: #ffffff;
   }
 
   .receipt-sheet {

@@ -1,10 +1,11 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, MapPin, Package, Phone } from 'lucide-react';
 import EmptyState from '@/components/EmptyState';
 import { useAuth } from '@/contexts/AuthContext';
 import { useProfile } from '@/contexts/ProfileContext';
 import { getMaterials } from '@/lib/storage';
+import { fetchMaterialsFromDb } from '@/lib/materialDb';
 import {
   getMaterialCategory,
   getMaterialImages,
@@ -14,6 +15,7 @@ import {
   whatsappHref,
 } from '@/lib/material';
 import { createInquiry } from '@/lib/inquiryStorage';
+import { pushInquiryToCloud } from '@/lib/inquiriesDb';
 import { formatINR, formatNumber, formatUnit } from '@/lib/format';
 import { notifyError } from '@/lib/toast';
 
@@ -23,7 +25,19 @@ const MaterialDetail: React.FC = () => {
   const { user } = useAuth();
   const { profile } = useProfile();
 
-  const material = useMemo(() => getMaterials().find((item) => item.id === id), [id]);
+  const [material, setMaterial] = useState<Material | null>(
+    () => getMaterials().find((item) => item.id === id) || null,
+  );
+
+  useEffect(() => {
+    if (!material && id) {
+      void fetchMaterialsFromDb().then((all) => {
+        const found = all.find((item) => item.id === id);
+        if (found) setMaterial(found);
+      });
+    }
+  }, [id, material]);
+
   const dealer = useMemo(() => (material ? resolveDealer(material) : null), [material]);
 
   const images = material ? getMaterialImages(material) : [];
@@ -97,6 +111,12 @@ const MaterialDetail: React.FC = () => {
         createdAt: new Date().toISOString(),
       });
 
+      void pushInquiryToCloud(inquiry).then((result) => {
+        if (!result.ok) {
+          notifyError('Receipt saved on this device, but it could not sync to the cloud.');
+        }
+      });
+
       navigate(`/inquiries/${inquiry.id}`);
     } catch {
       notifyError('Could not save the inquiry receipt on this device');
@@ -107,7 +127,7 @@ const MaterialDetail: React.FC = () => {
     <div>
       <Link
         to="/marketplace"
-        className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-blue-700 hover:underline"
+        className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-stone-900 hover:underline"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
         Back to Marketplace
@@ -139,8 +159,8 @@ const MaterialDetail: React.FC = () => {
                   onClick={() => setActiveImage(index)}
                   aria-label={`View image ${index + 1} of ${images.length}`}
                   aria-current={activeImage === index}
-                  className={`h-16 w-16 shrink-0 overflow-hidden rounded-lg border bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 ${
-                    activeImage === index ? 'ring-2 ring-blue-700' : 'border-slate-200'
+                  className={`h-16 w-16 shrink-0 overflow-hidden rounded-lg border bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900 focus-visible:ring-offset-2 ${
+                    activeImage === index ? 'ring-2 ring-stone-900' : 'border-slate-200'
                   }`}
                 >
                   <img src={image} alt="" className="h-full w-full object-cover" />
@@ -194,9 +214,9 @@ const MaterialDetail: React.FC = () => {
             </div>
             <h1 className="mt-2 text-xl font-bold text-slate-900 md:text-2xl">{material.name}</h1>
 
-            <div className="mt-3 rounded-lg border border-blue-200 bg-blue-50 p-3.5">
+            <div className="mt-3 rounded-lg border border-stone-300 bg-stone-100 p-3.5">
               <p className="flex items-baseline gap-1">
-                <span className="text-2xl font-bold tabular-nums text-blue-700">
+                <span className="text-2xl font-bold tabular-nums text-stone-900">
                   {formatINR(material.price)}
                 </span>
                 <span className="text-xs font-medium text-slate-500">/ {unit}</span>
@@ -232,7 +252,7 @@ const MaterialDetail: React.FC = () => {
                     }}
                     placeholder="0"
                     aria-invalid={Boolean(quantityError)}
-                    className="h-11 w-full rounded-lg border border-slate-300 bg-white pl-3 pr-20 text-sm tabular-nums text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+                    className="h-11 w-full rounded-lg border border-slate-300 bg-white pl-3 pr-20 text-sm tabular-nums text-slate-900 placeholder:text-slate-400 focus:border-stone-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-stone-900 focus-visible:ring-offset-2"
                   />
                   <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-600">
                     {unit}
@@ -256,7 +276,7 @@ const MaterialDetail: React.FC = () => {
               <button
                 type="button"
                 onClick={handleGenerateInquiry}
-                className="mt-3 h-11 w-full rounded-lg bg-blue-700 text-sm font-semibold text-white hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+                className="mt-3 h-11 w-full rounded-lg bg-stone-900 text-sm font-semibold text-white hover:bg-stone-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900 focus-visible:ring-offset-2"
               >
                 Generate Inquiry Receipt
               </button>
@@ -274,7 +294,7 @@ const MaterialDetail: React.FC = () => {
               {isOwner && (
                 <Link
                   to={`/dealer/materials/${material.id}/edit`}
-                  className="mt-3 inline-flex h-11 items-center justify-center rounded-lg border border-blue-700 px-4 text-sm font-semibold text-blue-700 hover:bg-blue-50"
+                  className="mt-3 inline-flex h-11 items-center justify-center rounded-lg border border-stone-900 px-4 text-sm font-semibold text-stone-900 hover:bg-stone-100"
                 >
                   Edit this material
                 </Link>
@@ -303,22 +323,22 @@ const MaterialDetail: React.FC = () => {
               {dealer.address && <p>{dealer.address}</p>}
               <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 <MapPin className="h-3 w-3" aria-hidden="true" />
-                <span>{[dealer.city, dealer.pincode].filter(Boolean).join(' — ') || 'City not set'}</span>
+                <span>{[dealer.city, dealer.pincode].filter(Boolean).join(' â€” ') || 'City not set'}</span>
               </p>
               <p className="tabular-nums">Phone: {dealer.phone}</p>
             </div>
 
             <Link
               to={`/marketplace?q=${encodeURIComponent(dealer.shopName || dealer.dealerName)}`}
-              className="mt-3 inline-block text-sm font-medium text-blue-700 hover:underline"
+              className="mt-3 inline-block text-sm font-medium text-stone-900 hover:underline"
             >
-              View all materials from this dealer →
+              View all materials from this dealer â†’
             </Link>
 
             <div className="mt-4 grid grid-cols-2 gap-3">
               <a
                 href={telHref(dealer.phone)}
-                className="flex h-11 items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white text-sm font-semibold text-slate-900 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+                className="flex h-11 items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white text-sm font-semibold text-slate-900 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900 focus-visible:ring-offset-2"
               >
                 <Phone className="h-4 w-4" aria-hidden="true" />
                 Call Dealer
@@ -330,7 +350,7 @@ const MaterialDetail: React.FC = () => {
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex h-11 items-center justify-center rounded-lg bg-green-600 text-sm font-semibold text-white hover:bg-green-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+                className="flex h-11 items-center justify-center rounded-lg bg-green-600 text-sm font-semibold text-white hover:bg-green-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900 focus-visible:ring-offset-2"
               >
                 WhatsApp
               </a>
