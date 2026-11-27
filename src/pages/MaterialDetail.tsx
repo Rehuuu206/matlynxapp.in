@@ -323,7 +323,7 @@ const MaterialDetail: React.FC = () => {
               {dealer.address && <p>{dealer.address}</p>}
               <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 <MapPin className="h-3 w-3" aria-hidden="true" />
-                <span>{[dealer.city, dealer.pincode].filter(Boolean).join(' â€” ') || 'City not set'}</span>
+                <span>{[dealer.city, dealer.pincode].filter(Boolean).join(' — ') || 'City not set'}</span>
               </p>
               <p className="tabular-nums">Phone: {dealer.phone}</p>
             </div>
@@ -332,7 +332,7 @@ const MaterialDetail: React.FC = () => {
               to={`/marketplace?q=${encodeURIComponent(dealer.shopName || dealer.dealerName)}`}
               className="mt-3 inline-block text-sm font-medium text-stone-900 hover:underline"
             >
-              View all materials from this dealer â†’
+              View all materials from this dealer →
             </Link>
 
             <div className="mt-4 grid grid-cols-2 gap-3">

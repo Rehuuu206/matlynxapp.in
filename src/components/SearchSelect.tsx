@@ -51,7 +51,7 @@ const rankOption = (option: SearchSelectOption, query: string): number | null =>
 /**
  * Text field that only accepts a value from its list.
  *
- * Typing filters the list (`bang` â†’ Bengaluru), the committed value is always the
+ * Typing filters the list (`bang` → Bengaluru), the committed value is always the
  * canonical spelling from `options`, and text that does not match an option is
  * discarded on blur so stored data never collects free-form or mixed-case places.
  */
@@ -60,7 +60,7 @@ const SearchSelect: React.FC<SearchSelectProps> = ({
   value,
   onChange,
   options,
-  placeholder = 'Start typingâ€¦',
+  placeholder = 'Start typing…',
   emptyText = 'No match in the list.',
   disabled = false,
   invalid = false,
@@ -283,7 +283,7 @@ const SearchSelect: React.FC<SearchSelectProps> = ({
               {emptyText}
               {query.trim() && (
                 <span className="mt-0.5 block text-xs text-slate-400">
-                  Nothing matches â€œ{query.trim()}â€. Check the spelling or pick from the list.
+                  Nothing matches “{query.trim()}”. Check the spelling or pick from the list.
                 </span>
               )}
             </li>

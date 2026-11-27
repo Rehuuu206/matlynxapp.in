@@ -371,7 +371,7 @@ const DealerMaterials: React.FC = () => {
         title="Delete this listing?"
         description={
           pendingDelete
-            ? `â€œ${pendingDelete.name}â€ will be removed from your shop catalog and contractor searches. This action cannot be undone.`
+            ? `“${pendingDelete.name}” will be removed from your shop catalog and contractor searches. This action cannot be undone.`
             : ''
         }
         confirmLabel="Delete Listing"

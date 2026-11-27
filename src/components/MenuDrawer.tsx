@@ -142,7 +142,7 @@ export const MenuDrawer: React.FC = () => {
               <span>Log out</span>
             </button>
             <p className="mt-3 text-center text-[11px] text-stone-400">
-              MATLYNX Web App â€¢ v0.1.0
+              MATLYNX Web App • v0.1.0
             </p>
           </div>
         </SheetContent>

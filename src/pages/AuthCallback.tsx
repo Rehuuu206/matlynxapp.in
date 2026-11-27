@@ -94,7 +94,7 @@ const AuthCallback: React.FC = () => {
               aria-hidden="true"
             />
             <p role="status" className="mt-4 text-sm text-slate-600">
-              Completing sign-inâ€¦
+              Completing sign-in…
             </p>
           </>
         )}

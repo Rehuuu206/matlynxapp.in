@@ -120,7 +120,7 @@ const ProfilePage: React.FC = () => {
     if (!form.phone.trim()) {
       nextErrors.phone = 'Phone number is required';
     } else if (!isValidPhone(form.phone)) {
-      nextErrors.phone = 'Phone must be 10â€“12 digits';
+      nextErrors.phone = 'Phone must be 10–12 digits';
     }
     if (isDealer && !form.shopName.trim()) nextErrors.shopName = 'Shop name is required';
     if (!form.city.trim()) nextErrors.city = 'City is required';
@@ -210,7 +210,7 @@ const ProfilePage: React.FC = () => {
                 onChange={handlePhoto}
                 className="sr-only"
               />
-              <p className="mt-1 text-xs text-slate-500">JPG, PNG or WebP â€¢ Max 500KB</p>
+              <p className="mt-1 text-xs text-slate-500">JPG, PNG or WebP • Max 500KB</p>
             </div>
           </div>
         )}
