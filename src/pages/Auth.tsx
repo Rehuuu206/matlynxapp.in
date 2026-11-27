@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff } from 'lucide-react';
 import AuthLayout, {
@@ -86,13 +86,9 @@ const Auth: React.FC = () => {
   };
 
   return (
-    <AuthLayout>
-      <h2 className="text-center text-[2rem] font-bold tracking-tight text-[#111c2e] md:text-left md:text-[2.4rem]">
-        Welcome back
-      </h2>
-      <p className="mt-2 text-center text-[15px] text-[#5b6472] md:text-left">
-        Construction Materials Marketplace
-      </p>
+    <AuthLayout mode="login">
+      <h1 className="ma-title">Welcome back.</h1>
+      <p className="ma-subtitle">Your materials, inquiries and connections.<br />All in one place.</p>
 
       {formError && (
         <div
@@ -110,11 +106,11 @@ const Auth: React.FC = () => {
         className={`mt-8 ${authGoogleButton}`}
       >
         <GoogleMark />
-        {googleBusy ? 'Opening Googleâ€¦' : 'Continue with Google'}
+        {googleBusy ? 'Opening Google…' : 'Continue with Google'}
       </button>
 
       {googleError && (
-        <div className="mt-3 rounded-lg border border-[#fde68a] bg-[#fffbeb] p-3 text-xs leading-relaxed text-[#92400e]">
+        <div role="alert" className="mt-3 rounded-lg border border-[#fde68a] bg-[#fffbeb] p-3 text-xs leading-relaxed text-[#92400e]">
           {googleError}
         </div>
       )}
@@ -134,9 +130,10 @@ const Auth: React.FC = () => {
             onChange={(event) => setLoginEmail(event.target.value)}
             placeholder="you@example.com"
             aria-invalid={Boolean(errors.email)}
+            aria-describedby={errors.email ? 'login-email-error' : undefined}
             className={authField}
           />
-          {errors.email && <p className={authErrorText}>{errors.email}</p>}
+          {errors.email && <p id="login-email-error" className={authErrorText}>{errors.email}</p>}
         </div>
 
         <div>
@@ -152,6 +149,7 @@ const Auth: React.FC = () => {
               onChange={(event) => setLoginPassword(event.target.value)}
               placeholder="Enter your password"
               aria-invalid={Boolean(errors.password)}
+              aria-describedby={errors.password ? 'login-password-error' : undefined}
               className={`${authField} pr-12`}
             />
             <button
@@ -163,7 +161,7 @@ const Auth: React.FC = () => {
               {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
             </button>
           </div>
-          {errors.password && <p className={authErrorText}>{errors.password}</p>}
+          {errors.password && <p id="login-password-error" className={authErrorText}>{errors.password}</p>}
           <div className="mt-2 text-right">
             <Link
               to="/forgot-password"
@@ -179,7 +177,7 @@ const Auth: React.FC = () => {
         </button>
       </form>
 
-      <p className="mt-6 text-center text-[15px] text-[#374151]">
+      <p className="ma-footnote">
         New to MATLYNX?{' '}
         <Link to="/register" className="font-semibold text-[#111c2e] hover:underline">
           Register

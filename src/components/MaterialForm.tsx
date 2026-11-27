@@ -168,7 +168,7 @@ const MaterialForm: React.FC<MaterialFormProps> = ({ material, onSubmit, onCance
       <div className="grid grid-cols-2 gap-3">
         <div>
           <label htmlFor="material-price" className={labelClasses}>
-            Price (â‚¹)
+            Price (₹)
           </label>
           <input
             id="material-price"
@@ -279,7 +279,7 @@ const MaterialForm: React.FC<MaterialFormProps> = ({ material, onSubmit, onCance
         >
           <ImagePlus className="mb-2 h-6 w-6 text-slate-500" aria-hidden="true" />
           <span className="text-sm font-medium text-slate-700">Click to upload images</span>
-          <span className="mt-0.5 text-xs text-slate-500">JPG, PNG, or WebP â€¢ Max 5MB per image</span>
+          <span className="mt-0.5 text-xs text-slate-500">JPG, PNG, or WebP • Max 5MB per image</span>
           <input
             ref={fileInputRef}
             id="material-images"
