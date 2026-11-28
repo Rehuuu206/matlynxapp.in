@@ -29,7 +29,9 @@ const AuthLayout: React.FC<AuthLayoutProps> = ({ children, mode = 'login' }) => 
       <img className="ma-architecture" src="/landing/construction.png" alt="" />
       <div className="ma-visual-shade" />
       <header className="ma-visual-header">
-        <Link to="/" aria-label="MATLYNX home" className="ma-brand"><Brand tone="white" markClassName="h-8 w-9" wordmarkClassName="text-xl" /></Link>
+        <Link to="/" aria-label="MATLYNX home" className="ma-brand">
+          {mode === 'login' ? <span className="text-xl font-black tracking-tight text-white">MATLYNX</span> : <Brand tone="white" markClassName="h-8 w-9" wordmarkClassName="text-xl" />}
+        </Link>
         <span className="ma-edition">MATERIALS / PEOPLE</span>
       </header>
       <AuthGreeting />

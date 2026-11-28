@@ -9,7 +9,7 @@
 .ml-skip:focus { top:10px; }
 .ml-header { height:94px; padding:0 5%; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #dcdcd6; position:relative; z-index:20; }
 .ml-brand { display:inline-flex; align-items:center; font-size:23px; font-weight:800; letter-spacing:-1.2px; gap:9px; }
-.ml-brand img { height:33px; width:38px; object-fit:contain; filter:grayscale(1) brightness(0); }
+.ml-brand img { height:33px; width:38px; object-fit:contain; }
 .ml-brand>span { font-size:10px; align-self:flex-start; padding-top:4px; margin-left:-5px; }
 .ml-nav,.ml-header-actions { display:flex; align-items:center; gap:34px; font-size:14px; font-weight:500; }
 .ml-nav a { position:relative; padding:14px 0; }

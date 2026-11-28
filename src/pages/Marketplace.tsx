@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { SlidersHorizontal, Search, X, Check, ArrowUpDown, MapPin } from 'lucide-react';
 import MaterialCard from '@/components/MaterialCard';
@@ -393,7 +393,7 @@ const Marketplace: React.FC = () => {
           {isLoading ? (
             <MaterialGridSkeleton />
           ) : filtered.length > 0 ? (
-            <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
+            <div className="grid w-full grid-cols-2 gap-x-6 gap-y-6 md:grid-cols-3 md:gap-8 xl:grid-cols-4 xl:gap-10">
               {filtered.map(({ material }) => (
                 <MaterialCard key={material.id} material={material} />
               ))}
