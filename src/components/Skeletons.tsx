@@ -4,22 +4,20 @@ const Bar = ({ className }: { className: string }) => (
 
 export const MaterialCardSkeleton = () => (
   <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-    <Bar className="aspect-[4/3] w-full" />
-    <div className="space-y-2 p-3.5">
-      <Bar className="h-3 w-16" />
+    <Bar className="aspect-[2/1] w-full" />
+    <div className="space-y-2 p-2.5">
       <Bar className="h-4 w-3/4" />
       <Bar className="h-5 w-24" />
-      <Bar className="h-3 w-1/2" />
-    </div>
-    <div className="grid grid-cols-2 gap-2 border-t border-slate-100 p-3">
-      <Bar className="h-10 w-full" />
-      <Bar className="h-10 w-full" />
+      <div className="flex items-center justify-between border-t border-stone-100 pt-2">
+        <Bar className="h-3 w-1/2" />
+        <Bar className="h-7 w-7" />
+      </div>
     </div>
   </div>
 );
 
 export const MaterialGridSkeleton = ({ count = 8 }: { count?: number }) => (
-  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+  <div className="grid w-full grid-cols-2 gap-x-6 gap-y-6 md:grid-cols-3 md:gap-8 xl:grid-cols-4 xl:gap-10">
     {Array.from({ length: count }).map((_, index) => (
       <MaterialCardSkeleton key={index} />
     ))}

@@ -45,14 +45,14 @@ const MaterialCard: React.FC<MaterialCardProps> = ({ material }) => {
   };
 
   return (
-    <article className="group relative flex flex-col justify-between overflow-hidden rounded-2xl sm:rounded-3xl border border-[#ece8df] bg-white shadow-[0_2px_8px_rgba(0,0,0,0.03)] sm:hover:shadow-md transition-shadow duration-200">
+    <article className="group relative flex flex-col justify-between overflow-hidden rounded-xl border border-[#ece8df] bg-white shadow-[0_2px_8px_rgba(0,0,0,0.03)] sm:hover:shadow-md transition-shadow duration-200">
       <Link
         to={`/materials/${material.id}`}
         aria-label={`View details for ${material.name}`}
         className="flex flex-col flex-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900 focus-visible:ring-offset-2"
       >
         {/* Cover Photo */}
-        <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#f0eee8]">
+        <div className="relative aspect-[2/1] w-full overflow-hidden bg-[#f0eee8]">
           {cover ? (
             <img
               src={cover}
@@ -69,15 +69,15 @@ const MaterialCard: React.FC<MaterialCardProps> = ({ material }) => {
         </div>
 
         {/* Card Details */}
-        <div className="p-3 sm:p-3.5 flex flex-col justify-between flex-1">
+        <div className="p-2.5 flex flex-col justify-between flex-1">
           <div>
-            <h3 className="line-clamp-1 sm:line-clamp-2 text-sm sm:text-[15px] font-bold text-stone-900 leading-tight">
+            <h3 className="line-clamp-1 text-sm font-bold text-stone-900 leading-tight">
               {material.name}
             </h3>
 
             {/* Price and Unit */}
             <div className="mt-1 flex items-baseline gap-1">
-              <span className="text-base sm:text-lg font-extrabold tabular-nums text-stone-950 tracking-tight">
+              <span className="text-base font-extrabold tabular-nums text-stone-950 tracking-tight">
                 {formatINR(material.price)}
               </span>
               <span className="text-xs text-stone-500 font-normal">
@@ -87,7 +87,7 @@ const MaterialCard: React.FC<MaterialCardProps> = ({ material }) => {
           </div>
 
           {/* Subtitle: Dealer Name + Distance & WhatsApp Action */}
-          <div className="mt-2.5 flex items-center justify-between gap-1 pt-1 border-t border-stone-100">
+          <div className="mt-2 flex items-center justify-between gap-1 pt-1 border-t border-stone-100">
             <p className="min-w-0 truncate text-[11px] sm:text-xs text-stone-500 font-medium">
               <span className="font-semibold text-stone-700">{dealerShop}</span>
               <span className="mx-1">•</span>

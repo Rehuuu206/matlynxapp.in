@@ -9,7 +9,7 @@
 .ml-auth .ma-architecture { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:67% 50%; filter:grayscale(1); animation:ma-image-settle 16s cubic-bezier(.2,.6,.2,1) both; }
 .ml-auth .ma-visual-shade { position:absolute; inset:0; background:linear-gradient(180deg,#0005 0%,#0003 35%,#0006 60%,#000c 100%),linear-gradient(90deg,#0004,transparent); }
 .ml-auth .ma-visual-header { position:absolute; z-index:2; top:34px; left:34px; right:34px; display:flex; justify-content:space-between; align-items:center; gap:20px; }
-.ml-auth .ma-brand img { filter:grayscale(1) brightness(0) invert(1); }
+.ml-auth .ma-brand img { width:44px; height:40px; padding:6px; border-radius:6px; background:#f5f4f0; filter:none; box-shadow:0 2px 12px #0000001a; }
 .ml-auth .ma-edition { font:10px/1.6 ui-monospace,monospace; letter-spacing:1.5px; color:#ffffffb3; }
 .ml-auth .ma-greeting { position:absolute; width:88%; max-width:650px; left:50%; top:43%; transform:translate(-50%,-50%); }
 .ml-auth .ma-hello { display:block; width:100%; overflow:visible; transform:rotate(-7deg); filter:drop-shadow(0 4px 18px #0003); }
@@ -83,3 +83,39 @@
 @media(max-width:800px) { .ml-auth { display:block; padding:10px; } .ml-auth .ma-visual { position:relative; top:0; min-height:0; height:310px; } .ml-auth .ma-visual-header { top:20px; left:22px; right:22px; } .ml-auth .ma-greeting { width:260px; top:53%; } .ml-auth .ma-greeting-caption { margin-top:0; font-size:12px; gap:6px; } .ml-auth .ma-visual-footer { display:none; } .ml-auth .ma-architecture { object-position:60% 48%; } .ml-auth .ma-form-header { padding:16px 18px 0; } .ml-auth .ma-form-center { padding:26px 24px 36px; } .ml-auth .ma-form-content { max-width:480px; } .ml-auth .ma-tabs { margin-bottom:28px; } .ml-auth .ma-title { font-size:36px; } .ml-auth .ma-form-footer { margin:0 20px; line-height:1.6; } .ml-auth .ma-subtitle { max-width:none; } .ml-auth .ma-stepper { margin-bottom:24px; } }
 @media(max-width:380px) { .ml-auth .ma-form-center { padding-left:16px; padding-right:16px; } .ml-auth .ma-title { font-size:32px; } .ml-auth .ma-form-footer>span:last-child { display:none; } }
 @media(prefers-reduced-motion:reduce) { .ml-auth *, .ml-auth *:before, .ml-auth *:after { animation:none!important; transition:none!important; } .ml-auth .ma-hello-stroke { stroke-dashoffset:0; } }
+
+/* Fit the desktop login into the viewport without clipping form controls. */
+@media(min-width:801px) {
+  .ml-auth--login { height:100svh; min-height:0; }
+  .ml-auth--login .ma-visual { min-height:0; }
+  .ml-auth--login .ma-form-panel { min-height:0; }
+  .ml-auth--login .ma-form-header { padding:10px 30px; }
+  .ml-auth--login .ma-form-center { min-height:0; padding:12px 38px; }
+  .ml-auth--login .ma-form-footer { padding:10px 0; }
+  .ml-auth--login .ma-tabs { margin-bottom:20px; }
+  .ml-auth--login .ma-tabs a { padding-bottom:10px; }
+  .ml-auth--login .ma-title { font-size:38px; }
+  .ml-auth--login .ma-subtitle { margin-top:8px; font-size:14px; line-height:1.5; }
+  .ml-auth--login .ma-google { margin-top:20px; }
+  .ml-auth--login .ma-primary,.ml-auth--login .ma-google { min-height:44px; padding:10px 18px; }
+  .ml-auth--login .ma-divider { margin:16px 0; }
+  .ml-auth--login .ma-field { height:44px; }
+  .ml-auth--login .ma-label { margin-bottom:6px; }
+  .ml-auth--login form.space-y-5>:not([hidden])~:not([hidden]) { margin-top:14px; }
+  .ml-auth--login .ma-footnote { margin-top:18px; }
+}
+@media(min-width:801px) and (max-height:680px) {
+  .ml-auth--login .ma-form-header { padding:6px 30px; }
+  .ml-auth--login .ma-form-center { padding-top:6px; padding-bottom:6px; }
+  .ml-auth--login .ma-form-footer { display:none; }
+  .ml-auth--login .ma-tabs { margin-bottom:14px; }
+  .ml-auth--login .ma-title { font-size:32px; }
+  .ml-auth--login .ma-google { margin-top:14px; }
+  .ml-auth--login .ma-divider { margin:12px 0; }
+  .ml-auth--login .ma-footnote { margin-top:12px; }
+}
+/* Very short/zoomed windows retain document scrolling rather than losing inputs. */
+@media(min-width:801px) and (max-height:540px) {
+  .ml-auth--login { height:auto; min-height:100svh; }
+  .ml-auth--login .ma-visual { min-height:500px; }
+}
