@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Home, MessageSquare, Receipt, UserRound } from 'lucide-react';
+import { Home, LayoutGrid, MessageSquare, Receipt, UserRound } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { cn } from '@/lib/utils';
 
@@ -32,6 +32,12 @@ export const LiquidGlassNav: React.FC = () => {
       icon: Home,
     },
     {
+      id: 'category',
+      label: 'Category',
+      to: '/categories',
+      icon: LayoutGrid,
+    },
+    {
       id: 'inquiries',
       label: 'Inquiries',
       to: '/inquiries',
@@ -54,9 +60,10 @@ export const LiquidGlassNav: React.FC = () => {
   // Determine active index based on route
   const getActiveIndex = () => {
     const current = location.pathname;
-    if (current.startsWith('/orders')) return 2;
-    if (current.startsWith('/inquiries')) return 1;
-    if (current.includes('profile')) return 3;
+    if (current.includes('profile')) return 4;
+    if (current.startsWith('/orders')) return 3;
+    if (current.startsWith('/inquiries')) return 2;
+    if (current.startsWith('/categories')) return 1;
     return 0; // Default marketplace
   };
 
@@ -171,7 +178,7 @@ export const LiquidGlassNav: React.FC = () => {
               onMouseEnter={() => setHoveredIndex(idx)}
               onMouseLeave={() => setHoveredIndex(null)}
               className={cn(
-                'relative z-10 flex flex-1 flex-col items-center justify-center py-1.5 px-2',
+                'relative z-10 flex flex-1 flex-col items-center justify-center py-1.5 px-1 sm:px-2',
                 'rounded-full transition-transform duration-150 active:scale-95',
                 'focus-visible:outline-none'
               )}
@@ -186,7 +193,7 @@ export const LiquidGlassNav: React.FC = () => {
               />
               <span
                 className={cn(
-                  'mt-0.5 text-[11px] font-medium transition-colors duration-200',
+                  'mt-0.5 text-[10px] sm:text-[11px] font-medium transition-colors duration-200 truncate max-w-full',
                   isSelected ? 'font-bold text-stone-900' : 'text-stone-600'
                 )}
               >
