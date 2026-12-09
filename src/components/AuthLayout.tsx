@@ -1,7 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronLeft } from 'lucide-react';
-import Brand from '@/components/Brand';
 import AuthGreeting from './auth/AuthGreeting';
 import './auth/auth-layout.css';
 
@@ -30,7 +29,7 @@ const AuthLayout: React.FC<AuthLayoutProps> = ({ children, mode = 'login' }) => 
       <div className="ma-visual-shade" />
       <header className="ma-visual-header">
         <Link to="/" aria-label="MATLYNX home" className="ma-brand">
-          {mode === 'login' ? <span className="text-xl font-black tracking-tight text-white">MATLYNX</span> : <Brand tone="white" markClassName="h-8 w-9" wordmarkClassName="text-xl" />}
+          <span className="text-xl font-black tracking-tight text-white">MATLYNX</span>
         </Link>
         <span className="ma-edition">MATERIALS / PEOPLE</span>
       </header>
